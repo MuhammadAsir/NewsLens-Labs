@@ -1,0 +1,10 @@
+# Install CPU-only PyTorch first (smaller, works on Render):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+numpy
+pandas
+Django>=4.2
+djangorestframework
+plotly
+gunicorn
+whitenoise
