@@ -167,4 +167,4 @@ then `pip install -r requirements.txt`.
 | Tamij Mahmud Mahi | 233010912 | Frontend, backend, Git, deployment |
 | SM Gazi Salauddin Chy | 233014612 | Testing and debugging, sample collection, project validation |
 
-Repository: https://github.com/MuhammadAsir/NewsLens-Labs
+
