@@ -1,0 +1,11 @@
+# Model and prediction
+torch            # CPU build is enough: pip install torch --index-url https://download.pytorch.org/whl/cpu
+scikit-learn==1.6.1   # must match the version that saved lr_pipeline.joblib
+joblib
+numpy
+
+# Django site (add the versions the team uses)
+django
+djangorestframework
+plotly
+pandas
