@@ -1,0 +1,14 @@
+# Article text must not be published (publisher copyright)
+fresh/fresh_samples.csv
+ml_artifacts/fresh/fresh_samples.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Django
+db.sqlite3
+.env
