@@ -1,0 +1,24 @@
+{
+    "vocab_size": 30000,
+    "max_len": 300,
+    "unicode_normalization": "NFC",
+    "padding_side": "right",
+    "uses_packed_sequences": true,
+    "embedding_size": 128,
+    "hidden_size": 128,
+    "number_of_classes": 7,
+    "pad_id": 0,
+    "unknown_id": 1,
+    "improved": true,
+    "bidirectional": true,
+    "best_epoch": 6,
+    "label_names": {
+        "0": "Business",
+        "1": "Technology",
+        "2": "Crime",
+        "3": "Entertainment",
+        "4": "International Affairs",
+        "5": "Sports",
+        "6": "Lifestyle"
+    }
+}
