@@ -1,0 +1,58 @@
+/* The only place for colours, radius and fonts (docs/DESIGN_SPEC.md §3). Built to static/css/app.built.css. */
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* Our own light theme. Values from DESIGN_SPEC §3. */
+@plugin "daisyui/theme" {
+  name: "newslens";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #FFFFFF;
+  --color-base-200: #F7F4EE;
+  --color-base-300: #E3DED3;
+  --color-base-content: #1B1F2A;
+  --color-primary: #1E2A44;
+  --color-primary-content: #FFFFFF;
+  --color-info: #2446A8;
+  --color-info-content: #FFFFFF;  /* added in step 5: daisyUI's default was dark text on our dark blue */
+  --color-success: #2E7D32;
+  --color-success-content: #FFFFFF;
+  --color-warning: #FFF4D6;
+  --color-warning-content: #7A4B00;
+  --color-error: #B42318;
+  --color-error-content: #FFFFFF;
+  --color-neutral: #1B1F2A;
+  --color-neutral-content: #FFFFFF;
+
+  --radius-box: 1rem;
+  --radius-field: 0.75rem;
+  --radius-selector: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Tailwind looks for class names in these folders (paths are relative to this file). */
+@source "../../templates";
+@source "../../static/js";
+
+/* Extra tokens that daisyUI does not have (DESIGN_SPEC §3). */
+:root {
+  --font-heading: "Source Serif 4", "Noto Serif Bengali", Georgia, serif;
+  --font-body: "Inter", "Noto Sans Bengali", system-ui, sans-serif;
+
+  --muted: #5E6573;
+  --drawer-hover: #F1EDE4;
+  --highlight: #F2D45C;
+  --glow: #F8E6D3;
+  --pill-bg: #EFEBE2;
+
+  --cat-business: #0072B2;
+  --cat-technology: #2A86BD;
+  --cat-crime: #C4510A;
+  --cat-entertainment: #8E5BA8;
+  --cat-international: #5C6B73;
+  --cat-sports: #00875F;
+  --cat-lifestyle: #B87500;
+}
