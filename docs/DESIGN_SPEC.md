@@ -74,7 +74,7 @@ Google Fonts (preconnect, display=swap): Source Serif 4 (600, 700), Noto Serif B
 | `--color-base-300` | #E3DED3 | border |
 | `--color-base-content` | #1B1F2A | মূল লেখা (ink) |
 | `--color-primary` / `-content` | #1E2A44 / #FFFFFF | প্রধান বোতাম |
-| `--color-info` | #2446A8 | link আর focus ring |
+| `--color-info` / `-content` | #2446A8 / #FFFFFF | link আর focus ring (`-content` ধাপ ৫ এ যোগ) |
 | `--color-success` | #2E7D32 (content #FFFFFF) | |
 | `--color-warning` / `-content` | #FFF4D6 / #7A4B00 | |
 | `--color-error` | #B42318 (content #FFFFFF) | |
