@@ -3,3 +3,4 @@
 AI Usage Log — প্রতিটা ধাপের এক লাইন: তারিখ | ধাপ | কী করা হলো | কোন skill
 
 - 2026-12-11 | ধাপ ১ | Django skeleton, production-safe settings, /healthz, 404/500, DRF error handler, ৯টা test | grill-me
+- 2026-12-11 | ধাপ ২ | accounts.UserProfile; predictor ModelVersion/Prediction/BatchJob/BatchResult (constraint, index); admin; ২৪টা নতুন test (মোট ৩৩) | skill নেই
