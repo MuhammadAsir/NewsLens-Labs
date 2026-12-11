@@ -5,7 +5,11 @@ joblib
 numpy
 
 # Django site
-# TODO (step 4): pin the CPU torch version after it passes the predictor tests.
+# CPU-only torch. On Linux (Render) plain PyPI torch is the CUDA build (~540 MB wheel + nvidia-* packages);
+# "+cpu" builds exist only on the PyTorch CPU index, so pip needs this extra index. Pinned to the version
+# that passed all tests (step 4). Whether Render installs it is checked in step 17.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
 django==5.2.20
 djangorestframework==3.18.3
 plotly==7.2.0
