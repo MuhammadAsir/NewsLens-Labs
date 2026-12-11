@@ -4,8 +4,10 @@ from django.test import TestCase, override_settings
 from django.urls import clear_url_caches
 
 import newslens_site.urls
+from newslens_site.testing import PLAIN_STATIC
 
 
+@override_settings(STORAGES=PLAIN_STATIC)
 class ToolchainPageTests(TestCase):
     def tearDown(self):
         importlib.reload(newslens_site.urls)  # back to the normal (DEBUG=False) url list

@@ -9,6 +9,7 @@ from django.urls import path
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
+from newslens_site.testing import PLAIN_STATIC
 
 
 def load_settings(env):
@@ -24,6 +25,7 @@ def load_settings(env):
             sys.modules[name] = saved
 
 
+@override_settings(STORAGES=PLAIN_STATIC)
 class HealthCheckTests(TestCase):
     def test_healthz_returns_ok_json(self):
         response = self.client.get("/healthz", secure=True)

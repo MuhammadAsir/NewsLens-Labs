@@ -3,11 +3,14 @@ from django.contrib.auth.models import AnonymousUser
 from django.test import RequestFactory, TestCase
 
 from .context_processors import roles
+from django.test import override_settings
+from newslens_site.testing import PLAIN_STATIC
 
 User = get_user_model()
 PASSWORD = "pw-12345-xyz-Rahim"
 
 
+@override_settings(STORAGES=PLAIN_STATIC)
 class RolesContextProcessorTests(TestCase):
     def is_analyst_for(self, user):
         request = RequestFactory().get("/")

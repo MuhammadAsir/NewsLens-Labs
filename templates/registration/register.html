@@ -1,14 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><title>Register - Bangla NewsLens</title></head>
-<body>
-  <h1>Register</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit">Register</button>
-  </form>
-  <p>Already registered? <a href="{% url 'login' %}">Log in</a></p>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Create account - Bangla NewsLens{% endblock %}
+{% block content %}
+  <h1>Create account</h1>
+  <p class="text-muted mt-1">Email is optional.</p>
+
+  <div class="card card-shadow mt-6 max-w-md border border-base-300 bg-base-100">
+    <div class="card-body">
+      <form method="post" class="form-fields">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary mt-2 w-full">Create account</button>
+      </form>
+      <p class="mt-4 text-sm">Already registered? <a class="link" href="{% url 'login' %}">Log in</a></p>
+    </div>
+  </div>
+{% endblock %}

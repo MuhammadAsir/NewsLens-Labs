@@ -1,9 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><title>Server error - Bangla NewsLens</title></head>
-<body>
-  <h1>500 - Server error</h1>
-  <p>Something went wrong on our side. Please try again later.</p>
-  <p><a href="/">Go to the home page</a></p>
+{% load static %}<!DOCTYPE html>
+{# Stand-alone on purpose: no drawer, no user or request, so it still works if base.html itself is broken. #}
+<html lang="en" data-theme="newslens">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Server error - Bangla NewsLens</title>
+  <link rel="stylesheet" href="{% static 'css/app.built.css' %}">
+</head>
+<body class="bg-base-200 text-base-content">
+  <main class="mx-auto max-w-xl px-4 py-16">
+    <h1>500 - Server error</h1>
+    <p class="text-muted mt-1">Something went wrong on our side. Please try again later.</p>
+    <a href="/" class="btn btn-primary mt-6">Go to the home page</a>
+  </main>
 </body>
 </html>

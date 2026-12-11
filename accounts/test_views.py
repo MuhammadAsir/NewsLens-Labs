@@ -2,6 +2,8 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 
 from .models import UserProfile
+from django.test import override_settings
+from newslens_site.testing import PLAIN_STATIC
 
 User = get_user_model()
 PASSWORD = "pw-12345-xyz-Rahim"
@@ -23,6 +25,7 @@ class SignalTests(TestCase):
         self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)
 
 
+@override_settings(STORAGES=PLAIN_STATIC)
 class RegisterTests(TestCase):
     def post(self, **extra):
         data = {"username": "rahim", "password1": PASSWORD, "password2": PASSWORD}
@@ -67,6 +70,7 @@ class RegisterTests(TestCase):
             self.assertRedirects(response, "/", fetch_redirect_response=False, msg_prefix=bad)
 
 
+@override_settings(STORAGES=PLAIN_STATIC)
 class LoginLogoutTests(TestCase):
     def setUp(self):
         User.objects.create_user("rahim", password=PASSWORD)
