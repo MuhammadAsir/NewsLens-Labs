@@ -5,3 +5,4 @@ AI Usage Log — প্রতিটা ধাপের এক লাইন: ত�
 - 2026-12-11 | ধাপ ১ | Django skeleton, production-safe settings, /healthz, 404/500, DRF error handler, ৯টা test | grill-me
 - 2026-12-11 | ধাপ ২ | accounts.UserProfile; predictor ModelVersion/Prediction/BatchJob/BatchResult (constraint, index); admin; ২৪টা নতুন test (মোট ৩৩) | skill নেই
 - 2026-12-11 | ধাপ ৩ | register/login/logout, UserProfile signal, is_analyst + analyst_required, open-redirect প্রতিরোধ, create_demo_users, ২৬টা নতুন test (মোট ৫৯) | skill নেই
+- 2026-12-11 | ধাপ ৪ | predictor service (singleton + lock, classify, ফল যাচাই, PredictionError), seed_model_version (যাচাই, hash, --dry-run), CPU torch pin, ৩৪টা নতুন test (মোট ৯৩) | grill-me
