@@ -7,3 +7,4 @@ AI Usage Log — প্রতিটা ধাপের এক লাইন: ত�
 - 2026-12-11 | ধাপ ৩ | register/login/logout, UserProfile signal, is_analyst + analyst_required, open-redirect প্রতিরোধ, create_demo_users, ২৬টা নতুন test (মোট ৫৯) | skill নেই
 - 2026-12-11 | ধাপ ৪ | predictor service (singleton + lock, classify, ফল যাচাই, PredictionError), seed_model_version (যাচাই, hash, --dry-run), CPU torch pin, ৩৪টা নতুন test (মোট ৯৩) | grill-me
 - 2026-12-11 | ধাপ ৫ | Tailwind 4.3.5 + daisyUI 5.8.3 toolchain, newslens theme (hex ঠিক, dark mode এ অপরিবর্তিত), --color-info-content যোগ, check_css.sh, /_dev/toolchain/ (শুধু DEBUG), Playwright screenshot | grill-me
+- 2026-12-11 | ধাপ ৬ | DESIGN.md, base.html + বাম drawer (role অনুযায়ী item, 72px rail, Esc), drawer.js, plotly_theme.js, নিজের CSS class, page গুলো base এ, is_analyst context processor, ১১টা নতুন test (মোট ১০৬), Playwright UI যাচাই | grill-me
