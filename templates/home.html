@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Bangla NewsLens</title></head>
+<body>
+  <h1>Bangla NewsLens</h1>
+  {% if user.is_authenticated %}
+    <p>Signed in as {{ user.username }}.</p>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit">Log out</button>
+    </form>
+  {% else %}
+    <p><a href="{% url 'login' %}">Log in</a> | <a href="{% url 'register' %}">Register</a></p>
+  {% endif %}
+</body>
+</html>
