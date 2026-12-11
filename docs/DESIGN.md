@@ -117,7 +117,9 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - Typography: body/heading font, মাপ, line-height, `tabular-nums`।
 - Focus ring: `:focus-visible` এ 2px, offset 2px, `--color-info`।
 - `.nav-link`: drawer item (উচ্চতা ≥ 44px, hover `--drawer-hover`); active (`aria-current="page"`) এ বাঁ ৩px `--highlight` দাগ, পটভূমি `--drawer-hover`, weight 600।
-- `.text-muted`, `.card-shadow` (§৬ এর ছায়া), `.pill`, `.hero-glow`।
+- `.font-heading`, `.text-muted`, `.card-shadow` (§৬ এর ছায়া), `.pill`, `.hero-glow`।
+- `.btn` আর `.btn-square` এর ন্যূনতম মাপ 44px (touch লক্ষ্য)।
+- `.message`: Django message এর বাঁ ৪px দাগ (`--color-base-content`)।
 - Category: `[data-cat="..."]` দিয়ে `--c` ঠিক হয়, `.cat-dot` সেই রঙে বিন্দু।
 - `.form-fields`: Django form এর input/label/error এর চেহারা (input ≥ 44px, error এ ⚠ আর `--color-error`)।
 - Rail এর মাপ: খোলা 264px, বন্ধ 72px (`is-drawer-open:w-[264px]`, `is-drawer-close:w-[72px]`)।
