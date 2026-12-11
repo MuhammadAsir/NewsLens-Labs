@@ -1,0 +1,53 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="newslens">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bangla NewsLens{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'css/app.built.css' %}">
+  <script src="{% static 'js/drawer.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="bg-base-200 text-base-content">
+  <div class="drawer lg:drawer-open">
+    <input id="app-drawer" type="checkbox" class="drawer-toggle">
+
+    <div class="drawer-content flex min-h-screen flex-col">
+      <header class="flex items-center gap-2 border-b border-base-300 bg-base-100 px-3 py-2 lg:hidden">
+        <label for="app-drawer" class="btn btn-square btn-ghost drawer-button lg:hidden" aria-label="open sidebar"
+               tabindex="0" role="button" data-drawer-button>
+          <i class="bi bi-list text-2xl" aria-hidden="true"></i>
+        </label>
+        <span class="font-heading text-lg font-bold">NewsLens</span>
+      </header>
+
+      <main id="main" class="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+        {% if messages %}
+          <div class="mb-6 flex flex-col gap-2">
+            {% for message in messages %}
+              {% if message.level_tag == "error" %}
+                <div role="alert" class="alert alert-error message"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{{ message }}</span></div>
+              {% elif message.level_tag == "warning" %}
+                <div role="status" class="alert alert-warning message"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ message }}</span></div>
+              {% elif message.level_tag == "success" %}
+                <div role="status" class="alert alert-success message"><i class="bi bi-check-circle" aria-hidden="true"></i><span>{{ message }}</span></div>
+              {% else %}
+                <div role="status" class="alert alert-info message"><i class="bi bi-info-circle" aria-hidden="true"></i><span>{{ message }}</span></div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    {% include "partials/drawer.html" %}
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

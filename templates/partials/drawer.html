@@ -1,0 +1,104 @@
+{# Left drawer (DESIGN.md §5). The checkbox #app-drawer in base.html opens and closes it. #}
+{% with current=request.resolver_match.url_name %}
+<div class="drawer-side z-40 is-drawer-close:overflow-visible">
+  <label for="app-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+
+  <nav aria-label="Main" class="drawer-nav flex min-h-full flex-col border-r border-base-300 bg-base-100 is-drawer-close:w-[72px] is-drawer-open:w-[264px]">
+    <div class="flex items-start justify-between gap-2 px-4 pb-3 pt-5 is-drawer-close:justify-center is-drawer-close:px-2">
+      <div class="is-drawer-close:hidden">
+        <p class="font-heading text-xl font-bold">NewsLens</p>
+        <p lang="bn" class="text-muted text-sm">বাংলা সংবাদ শ্রেণিবিন্যাস</p>
+      </div>
+      <label for="app-drawer" class="btn btn-square btn-ghost hidden lg:inline-flex" aria-label="Collapse or expand sidebar"
+             tabindex="0" role="button" data-drawer-button>
+        <i class="bi bi-chevron-double-left is-drawer-close:hidden" aria-hidden="true"></i>
+        <i class="bi bi-chevron-double-right is-drawer-open:hidden" aria-hidden="true"></i>
+      </label>
+    </div>
+
+    <ul class="menu w-full gap-1 px-3 is-drawer-close:px-2">
+      <li class="menu-title is-drawer-close:hidden">Explore</li>
+      <li>
+        <a href="{% url 'home' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Home"
+           {% if current == "home" %}aria-current="page"{% endif %}>
+          <i class="bi bi-house" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Home</span>
+        </a>
+      </li>
+      <li>
+        {# পরের ধাপে {% url 'story' %} এ বদলাবে #}
+        <a href="/story/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Data Story"
+           {% if current == "story" %}aria-current="page"{% endif %}>
+          <i class="bi bi-bar-chart-line" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Data Story</span>
+        </a>
+      </li>
+      <li>
+        {# পরের ধাপে {% url 'model_card' %} এ বদলাবে #}
+        <a href="/model-card/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Model Card"
+           {% if current == "model_card" %}aria-current="page"{% endif %}>
+          <i class="bi bi-card-checklist" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Model Card</span>
+        </a>
+      </li>
+
+      {% if user.is_authenticated %}
+        <li class="menu-title is-drawer-close:hidden">Predict</li>
+        <li>
+          {# পরের ধাপে {% url 'batch' %} এ বদলাবে #}
+          <a href="/predict/batch/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Batch CSV"
+             {% if current == "batch" %}aria-current="page"{% endif %}>
+            <i class="bi bi-filetype-csv" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Batch CSV</span>
+          </a>
+        </li>
+        <li>
+          {# পরের ধাপে {% url 'history' %} এ বদলাবে #}
+          <a href="/predict/history/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="History"
+             {% if current == "history" %}aria-current="page"{% endif %}>
+            <i class="bi bi-clock-history" aria-hidden="true"></i><span class="is-drawer-close:sr-only">History</span>
+          </a>
+        </li>
+      {% endif %}
+
+      {% if is_analyst %}
+        <li class="menu-title is-drawer-close:hidden">Analyst</li>
+        <li>
+          {# পরের ধাপে {% url 'fresh' %} এ বদলাবে #}
+          <a href="/predict/fresh/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Fresh-data"
+             {% if current == "fresh" %}aria-current="page"{% endif %}>
+            <i class="bi bi-clipboard-check" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Fresh-data</span>
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+
+    <div class="mt-auto border-t border-base-300 px-3 py-4 is-drawer-close:px-2">
+      {% if user.is_authenticated %}
+        <div class="mb-2 px-3 is-drawer-close:hidden">
+          <p class="font-semibold">{{ user.get_username }}</p>
+          <p class="text-muted text-sm">{% if user.is_superuser %}Superuser{% else %}{{ user.profile.get_role_display }}{% endif %}</p>
+        </div>
+        <ul class="menu w-full gap-1 p-0">
+          {% if user.is_staff %}
+            <li>
+              <a href="{% url 'admin:index' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Admin">
+                <i class="bi bi-gear" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Admin</span>
+              </a>
+            </li>
+          {% endif %}
+          <li>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="nav-link w-full is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Logout">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Logout</span>
+              </button>
+            </form>
+          </li>
+        </ul>
+      {% else %}
+        <div class="flex flex-col gap-2 is-drawer-close:hidden">
+          <a href="{% url 'login' %}" class="btn border-base-300 bg-base-100" {% if current == "login" %}aria-current="page"{% endif %}>Log in</a>
+          <a href="{% url 'register' %}" class="btn btn-primary" {% if current == "register" %}aria-current="page"{% endif %}>Create account</a>
+        </div>
+      {% endif %}
+    </div>
+  </nav>
+</div>
+{% endwith %}
