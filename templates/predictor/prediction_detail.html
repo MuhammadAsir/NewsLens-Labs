@@ -34,5 +34,11 @@
     </div>
   </div>
 
-  <a href="{% url 'home' %}" class="btn btn-primary mt-6">Classify another article</a>
+  <div class="mt-6 flex flex-wrap gap-4">
+    <a href="{% url 'home' %}" class="btn btn-primary">Classify another article</a>
+    <form method="post" action="{% url 'prediction_delete' prediction.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-error">Delete this prediction</button>
+    </form>
+  </div>
 {% endblock %}

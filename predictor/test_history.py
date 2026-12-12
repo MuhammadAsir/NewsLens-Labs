@@ -139,3 +139,53 @@ class HistoryTests(HistoryTestCase):
             r'<a href="/predict/history/"[^>]*\n?\s*aria-current="page"',
         )
         self.assertNotRegex(response.content.decode(), r'<a href="/"[^>]*\n?\s*aria-current="page"')
+
+
+class DeleteTests(HistoryTestCase):
+    def url(self, prediction):
+        return f"/predict/{prediction.pk}/delete/"
+
+    def test_owner_deletes_with_post_and_sees_a_message_on_history(self):
+        prediction = self.make()
+        response = self.client.post(self.url(prediction), secure=True)
+        self.assertRedirects(response, "/predict/history/", fetch_redirect_response=False)
+        self.assertFalse(Prediction.objects.filter(pk=prediction.pk).exists())
+        self.assertContains(self.get_history(), "The prediction was deleted.")
+
+    def test_get_cannot_delete(self):
+        prediction = self.make()
+        self.assertEqual(self.client.get(self.url(prediction), secure=True).status_code, 405)
+        self.assertTrue(Prediction.objects.filter(pk=prediction.pk).exists())
+
+    def test_someone_elses_prediction_is_404_and_stays(self):
+        theirs = self.make(user=self.other)
+        self.assertEqual(self.client.post(self.url(theirs), secure=True).status_code, 404)
+        self.assertTrue(Prediction.objects.filter(pk=theirs.pk).exists())
+
+    def test_missing_prediction_is_404(self):
+        self.assertEqual(self.client.post("/predict/999999/delete/", secure=True).status_code, 404)
+
+    def test_guest_is_sent_to_login_and_nothing_is_deleted(self):
+        prediction = self.make()
+        self.client.logout()
+        response = self.client.post(self.url(prediction), secure=True)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login/", response["Location"])
+        self.assertTrue(Prediction.objects.filter(pk=prediction.pk).exists())
+
+    def test_post_without_csrf_token_is_refused(self):
+        prediction = self.make()
+        client = self.client_class(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(self.url(prediction), secure=True).status_code, 403)
+        self.assertTrue(Prediction.objects.filter(pk=prediction.pk).exists())
+
+    def test_detail_page_has_a_post_delete_form_with_csrf(self):
+        prediction = self.make()
+        response = self.client.get(f"/predict/{prediction.pk}/", secure=True)
+        html = response.content.decode()
+        form = html[html.index(f'action="{self.url(prediction)}"') - 30:]
+        form = form[:form.index("</form>")]
+        self.assertIn('method="post"', form)
+        self.assertIn("csrfmiddlewaretoken", form)
+        self.assertIn("Delete this prediction", form)

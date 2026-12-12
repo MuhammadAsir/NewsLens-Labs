@@ -8,6 +8,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from .constants import CATEGORIES
 from .forms import ArticleForm
@@ -135,3 +136,14 @@ def history(request):
         predictions = predictions.filter(category=category)
     page = Paginator(predictions, HISTORY_PAGE_SIZE).get_page(request.GET.get("page"))
     return render(request, "predictor/history.html", {"page": page, "category": category, "categories": CATEGORIES})
+
+
+@login_required
+@require_POST  # GET gives 405: a link or an <img> can never delete anything
+def prediction_delete(request, pk):
+    # for_user again: someone else's prediction gives 404, the same as one that does not exist.
+    prediction = get_object_or_404(Prediction.objects.for_user(request.user), pk=pk)
+    prediction.delete()
+    logger.info("Prediction %s deleted by user %s", pk, request.user.pk)
+    messages.success(request, "The prediction was deleted.")
+    return redirect("history")
