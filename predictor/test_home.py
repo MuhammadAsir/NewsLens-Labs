@@ -39,7 +39,7 @@ class HomePageTests(TestCase):
 
     def test_guest_note_and_batch_link_go_through_login(self):
         response = self.get()
-        self.assertContains(response, "Pressing Enter asks you to log in, and your text is kept.")
+        self.assertContains(response, "Pressing Classify asks you to log in, and your text is kept.")
         self.assertContains(response, 'href="/login/?next=/predict/batch/"')
 
     def test_logged_in_note_and_batch_link(self):
@@ -47,7 +47,7 @@ class HomePageTests(TestCase):
         response = self.get()
         self.assertContains(response, "Predictions you make are saved to your History.")
         self.assertContains(response, 'href="/predict/batch/"')
-        self.assertNotContains(response, "Pressing Enter asks you to log in")
+        self.assertNotContains(response, "asks you to log in")
 
     def test_error_keeps_the_text_and_is_linked_to_the_box(self):
         response = self.client.post("/", {"text": "hello world"}, secure=True)
