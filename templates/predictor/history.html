@@ -30,7 +30,7 @@
             {% for prediction in page.object_list %}
               <tr>
                 <td class="whitespace-nowrap tabular-nums">{{ prediction.created_at|date:"j M Y, H:i" }}</td>
-                <td><a class="link" lang="bn" href="{% url 'prediction_detail' prediction.pk %}">{{ prediction.text|truncatechars:80 }}</a></td>
+                <td class="whitespace-nowrap"><a class="link" lang="bn" href="{% url 'prediction_detail' prediction.pk %}">{{ prediction.text|truncatechars:80 }}</a></td>
                 <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ prediction.category_key }}" aria-hidden="true"></span> {{ prediction.category }}</td>
                 <td class="text-right tabular-nums">{{ prediction.confidence_percent }}%</td>
               </tr>
