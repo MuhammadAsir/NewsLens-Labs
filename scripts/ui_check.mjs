@@ -1,0 +1,204 @@
+// UI check for step 10 (Home -> newspaper -> flip) with Playwright. Not a unit test: it drives a running site.
+//
+// How to run (Playwright is NOT in frontend/package.json on purpose):
+//   1. Install Playwright in any folder outside the repo, for example:
+//        mkdir C:\tools\pw && cd C:\tools\pw && npm init -y && npm i playwright@1.66.0
+//        npx playwright install chromium firefox
+//   2. Start the site with a database that has a seeded model and a user:
+//        set DEBUG=true
+//        python manage.py migrate && python manage.py seed_model_version
+//        python manage.py create_demo_users --password <pw>
+//        python manage.py runserver 8000
+//   3. From the repo root:
+//        set PLAYWRIGHT_DIR=C:\tools\pw
+//        node scripts/ui_check.mjs --base http://127.0.0.1:8000 --user demo_user --password <pw>
+//      Options: --out <folder for screenshots> (default: <temp>/newslens-ui-check), --browsers chromium,firefox
+// It prints OK/FAIL per check and exits with 1 if anything failed. It creates a few predictions for the user.
+import { createRequire } from "node:module";
+import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
+const BASE = arg("base", "http://127.0.0.1:8000"), USER = arg("user", "demo_user"), PASSWORD = arg("password");
+const OUT = arg("out", join(tmpdir(), "newslens-ui-check")), BROWSERS = arg("browsers", "chromium,firefox").split(",");
+if (!process.env.PLAYWRIGHT_DIR || !PASSWORD) {
+  console.error("Set PLAYWRIGHT_DIR and pass --password (see the comment at the top of this file).");
+  process.exit(2);
+}
+const playwright = createRequire(join(process.env.PLAYWRIGHT_DIR, "package.json"))("playwright");
+mkdirSync(OUT, { recursive: true });
+
+let failures = 0;
+const check = (ok, label) => { if (!ok) failures++; console.log(`${ok ? "OK  " : "FAIL"} ${label}`); };
+const WORDS = "ক্রিকেট আজ ম্যাচ এই মাঠ সেই দল ও খেলোয়াড় এবং জয় কিন্তু গোল তাই টুর্নামেন্ট খুব কোচ নতুন দর্শক বড়".split(" ");
+const bangla = (n) => Array.from({ length: n }, (_, i) => WORDS[i % WORDS.length]).join(" ");
+const WIDTHS = [360, 768, 1024, 1440];
+const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+const homeUrl = (url) => url.pathname === "/";
+const wordCount = (page) => page.textContent("[data-word-count]");
+
+async function login(page) {
+  await page.goto(`${BASE}/login/`);
+  await page.fill("#id_username", USER);
+  await page.fill("#id_password", PASSWORD);
+  await page.click("form.form-fields button[type=submit]");
+  await page.waitForURL((url) => !url.pathname.startsWith("/login/"));
+}
+
+async function classify(page, text) {  // logged in: type and press Enter, wait for the result page
+  await page.goto(`${BASE}/`);
+  await page.fill("#id_text", text);
+  await page.press("#id_text", "Enter");
+  await page.waitForURL(/\/predict\/\d+\/$/);
+}
+
+async function homeChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  for (const w of WIDTHS) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto(`${BASE}/`);
+    check(await noSideScroll(page), `${name} ${w}px: Home has no horizontal scroll`);
+    await page.screenshot({ path: join(OUT, `${name}_home_${w}.png`), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE}/`);
+  await page.fill("#id_text", "১২৩ ৪৫৬");
+  check((await wordCount(page)) === "0 Bangla words", `${name}: "১২৩ ৪৫৬" counts 0 words`);
+  await page.fill("#id_text", bangla(20));
+  check((await wordCount(page)) === "20 Bangla words", `${name}: 20 Bangla words counted`);
+
+  await page.press("#id_text", "Shift+Enter");
+  check((await page.inputValue("#id_text")).endsWith("\n") && new URL(page.url()).pathname === "/", `${name}: Shift+Enter adds a new line`);
+
+  const composing = await page.evaluate(() => {
+    const e = new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true });
+    document.querySelector("#id_text").dispatchEvent(e);
+    return e.defaultPrevented;
+  });
+  await page.waitForTimeout(300);
+  check(!composing && new URL(page.url()).pathname === "/", `${name}: Enter during IME composition does not submit`);
+
+  // Both Enters and the state read happen in one evaluate: the submit handler runs at once, before the page leaves.
+  // (Playwright cannot evaluate while a navigation is pending, and page.press waits for the navigation.)
+  let posts = 0;
+  await page.route(homeUrl, (route) => { if (route.request().method() === "POST") posts++; route.continue(); });
+  const busy = await page.evaluate(() => {
+    const box = document.querySelector("#id_text"), b = document.querySelector("[data-submit]");
+    const enter = () => box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    enter();
+    const state = [b.disabled, b.getAttribute("aria-label")];
+    enter();  // a second Enter right after the first
+    return state;
+  });
+  await page.waitForURL(/\/login\/\?next=\/$/);
+  check(busy[0] && busy[1] === "Classifying…", `${name}: button is disabled and says "Classifying…" after submit`);
+  check(posts === 1, `${name}: two Enters send one POST (got ${posts})`);
+  await page.unroute(homeUrl);
+
+  await page.goBack();
+  await page.waitForURL(`${BASE}/`);
+  const back = await page.evaluate(() => { const b = document.querySelector("[data-submit]"); return [b.disabled, b.getAttribute("aria-label")]; });
+  check(!back[0] && back[1] === "Classify", `${name}: after Back the button works again`);
+  const pageshow = await page.evaluate(() => {
+    const b = document.querySelector("[data-submit]"); b.disabled = true;
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    return b.disabled;
+  });
+  check(!pageshow, `${name}: pageshow (bfcache) turns the button back on`);
+  await ctx.close();
+
+  const phone = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: name === "chromium" });
+  const p = await phone.newPage();
+  await p.goto(`${BASE}/`);
+  const coarse = await p.evaluate(() => matchMedia("(pointer: coarse)").matches);
+  if (coarse) {
+    await p.fill("#id_text", bangla(20));
+    await p.press("#id_text", "Enter");
+    await p.waitForTimeout(300);
+    check((await p.inputValue("#id_text")).endsWith("\n") && new URL(p.url()).pathname === "/", `${name} touch: Enter is a new line`);
+    await p.press("#id_text", "Control+Enter");
+    await p.waitForURL(/\/login\//);
+    check(true, `${name} touch: Ctrl+Enter submits`);
+  } else {
+    console.log(`SKIP ${name} touch: this browser does not report pointer: coarse here`);
+  }
+  await phone.close();
+}
+
+async function resultChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await login(page);
+  await classify(page, bangla(400));
+  const url = page.url();
+  check((await page.textContent("main")).includes("Only the first 300 of 400 words were read."), `${name}: over 300 words shows the warning`);
+  for (const w of WIDTHS) {
+    await page.setViewportSize({ width: w, height: 900 });
+    check(await noSideScroll(page), `${name} ${w}px: result page has no horizontal scroll`);
+    await page.screenshot({ path: join(OUT, `${name}_result_${w}.png`), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await page.focus("[data-flip-toggle]");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  const flipped = await page.evaluate(() => ({
+    pressed: document.querySelector("[data-flip-toggle]").getAttribute("aria-pressed"),
+    focus: document.activeElement.id,
+    frontInert: document.querySelector('[data-side="front"]').inert,
+    frontHidden: document.querySelector('[data-side="front"]').getAttribute("aria-hidden"),
+  }));
+  check(flipped.pressed === "true" && flipped.focus === "back-title" && flipped.frontInert && flipped.frontHidden === "true",
+    `${name}: keyboard flip sets aria-pressed, moves focus to "Behind the page", front is inert`);
+  await page.screenshot({ path: join(OUT, `${name}_flipped_1440.png`) });
+  await page.focus("[data-flip-back]");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  const unflipped = await page.evaluate(() => [document.querySelector("[data-flip-toggle]").getAttribute("aria-pressed"), document.activeElement.id]);
+  check(unflipped[0] === "false" && unflipped[1] === "front-title", `${name}: Flip back returns focus to the headline`);
+  await page.screenshot({ path: join(OUT, `${name}_front_1440.png`) });
+
+  const long = bangla(3000).slice(0, 15000);  // a normal article of 15,000 characters
+  for (const [label, text] of [["a 15,000-character article", long], ["one unbroken 2,000-character string", bangla(30) + " " + "ক".repeat(2000)]]) {
+    await classify(page, text);
+    for (const w of [360, 1440]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      check(await noSideScroll(page), `${name} ${w}px: ${label} does not break the layout`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+  await ctx.close();
+
+  const calm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const c = await calm.newPage();
+  await login(c);
+  await c.goto(url);
+  await c.click("[data-flip-toggle]");
+  await c.waitForTimeout(400);
+  const motion = await c.evaluate(() => [getComputedStyle(document.querySelector(".flip-inner")).transform,
+    getComputedStyle(document.querySelector(".newspaper-enter")).animationName]);
+  check(motion[0] === "none" && motion[1] === "none", `${name}: reduced motion has no turn and no rise (${motion})`);
+  await calm.close();
+
+  const nojs = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+  const n = await nojs.newPage();
+  await login(n);
+  await n.goto(url);
+  const stacked = await n.evaluate(() => {
+    const f = document.querySelector('[data-side="front"]').getBoundingClientRect(), b = document.querySelector('[data-side="back"]').getBoundingClientRect();
+    return b.top >= f.bottom && document.querySelector("[data-flip-toggle]").hidden;
+  });
+  check(stacked, `${name}: without JS both sides are shown one under the other, no flip button`);
+  await nojs.close();
+}
+
+for (const name of BROWSERS) {
+  const browser = await playwright[name].launch();
+  await homeChecks(browser, name);
+  await resultChecks(browser, name);
+  await browser.close();
+}
+console.log(`\nscreenshots: ${OUT}\nfailures: ${failures}`);
+process.exit(failures ? 1 : 0);
