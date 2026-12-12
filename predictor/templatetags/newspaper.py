@@ -110,3 +110,9 @@ def fresh_article_count():
 def words_left_out(word_count):
     """Words after the first max_len that the model did not read (0 if none)."""
     return max(0, word_count - model_max_len())
+
+
+@register.filter
+def percent(value):
+    """0.8286 -> 82.9 (one decimal), for the scores stored in ModelVersion."""
+    return round(value * 100, 1)

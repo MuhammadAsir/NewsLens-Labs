@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static newspaper %}
 {% block title %}{{ prediction.category }} - Bangla NewsLens{% endblock %}
 {% block content %}
   <div class="flex flex-wrap items-center justify-between gap-4">
@@ -6,14 +7,63 @@
     <a href="{% url 'home' %}" class="btn border-base-300 bg-base-100">Another article</a>
   </div>
 
-  <div class="newspaper-enter mt-6">
-    {% include "partials/newspaper.html" %}
+  {# Both sides share one grid cell, so the box is as tall as the taller side. flip.js adds .flip-ready. #}
+  <div class="flip newspaper-enter mt-6" data-flip>
+    <div class="flip-inner">
+      <section class="flip-side" data-side="front" aria-labelledby="front-title">
+        {% include "partials/newspaper.html" %}
+      </section>
+
+      <section class="flip-side flip-back" data-side="back" aria-labelledby="back-title">
+        {% model_max_len as max_len %}{% words_left_out prediction.word_count as left_out %}
+        {% fresh_summary as fresh %}{% fresh_article_count as fresh_articles %}
+        <div class="newspaper">
+          <h2 id="back-title" class="font-heading" tabindex="-1">Behind the page</h2>
+          <div class="back-grid">
+            <section>
+              <h3>What {{ prediction.confidence_percent }}% means</h3>
+              <p class="mt-2">It is the model's own score for this answer, not a promise that the answer is right.</p>
+              {% if fresh %}
+                <p class="mt-2">On {{ fresh.articles }} fresh articles the model was wrong {{ fresh.wrong }} times; its most confident wrong answer had {{ fresh.max_wrong_percent }}% confidence.</p>
+              {% endif %}
+            </section>
+            <section>
+              <h3>What the model read</h3>
+              {% if left_out %}
+                <p class="mt-2">Your text has {{ prediction.word_count }} words. The model read the first {{ max_len }}; the other {{ left_out }} were not read.</p>
+              {% else %}
+                <p class="mt-2">Your text has {{ prediction.word_count }} words. The model read all of them (it reads up to {{ max_len }}).</p>
+              {% endif %}
+            </section>
+            <section>
+              <h3>The model</h3>
+              <p class="mt-2">{{ prediction.model_version.name }}</p>
+              <p class="mt-1 tabular-nums">Test accuracy {{ prediction.model_version.test_accuracy|percent }}% · Fresh accuracy {{ prediction.model_version.fresh_accuracy|percent }}%{% if fresh_articles %} (on {{ fresh_articles }} fresh articles){% endif %}</p>
+            </section>
+            <section>
+              <h3>Be careful when</h3>
+              <ul class="mt-2 list-disc pl-5">
+                <li>the text is short</li>
+                <li>the article mixes several topics</li>
+                <li>the news is recent: the model learned from older articles</li>
+              </ul>
+              {# পরের ধাপে {% url 'model_card' %} এ বদলাবে #}
+              <a class="link mt-2 inline-block" href="/model-card/">Read the Model Card</a>
+            </section>
+          </div>
+          <button type="button" class="btn border-base-300 bg-base-100 mt-6" data-flip-back hidden>Flip back</button>
+        </div>
+      </section>
+    </div>
   </div>
 
   <div class="mt-6 flex flex-wrap gap-4">
+    <button type="button" class="btn btn-primary" aria-pressed="false" data-flip-toggle hidden>Flip the page</button>
     <form method="post" action="{% url 'prediction_delete' prediction.pk %}">
       {% csrf_token %}
       <button type="submit" class="btn btn-error">Delete this prediction</button>
     </form>
   </div>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/flip.js' %}" defer></script>{% endblock %}
