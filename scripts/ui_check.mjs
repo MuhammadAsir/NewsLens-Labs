@@ -149,7 +149,11 @@ async function resultChecks(browser, name) {
     focus: document.activeElement.id,
     frontInert: document.querySelector('[data-side="front"]').inert,
     frontHidden: document.querySelector('[data-side="front"]').getAttribute("aria-hidden"),
+    frontPainted: getComputedStyle(document.querySelector('[data-side="front"]')).visibility,
+    heights: ["front", "back"].map((s) => Math.round(document.querySelector(`[data-side="${s}"] > .newspaper`).getBoundingClientRect().height)),
   }));
+  check(flipped.frontPainted === "hidden" && flipped.heights[0] === flipped.heights[1],
+    `${name}: the turned front is not painted and the back sheet is as tall as the front (${flipped.heights})`);
   check(flipped.pressed === "true" && flipped.focus === "back-title" && flipped.frontInert && flipped.frontHidden === "true",
     `${name}: keyboard flip sets aria-pressed, moves focus to "Behind the page", front is inert`);
   await page.screenshot({ path: join(OUT, `${name}_flipped_1440.png`) });
