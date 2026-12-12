@@ -71,6 +71,7 @@
 }
 
 :focus-visible { outline: 2px solid var(--color-info); outline-offset: 2px; }
+.link { color: var(--color-info); }   /* §3: info is the link colour */
 
 .font-heading { font-family: var(--font-heading); }
 .text-muted { color: var(--muted); }
@@ -90,6 +91,8 @@
   box-shadow: inset 3px 0 0 var(--highlight);
 }
 .nav-link .bi { font-size: 1.125rem; }
+/* Drawer group names: daisyUI draws them in 40% ink (contrast ~2.5 on white). --muted gives 5.86. */
+.menu-title { color: var(--muted); }
 /* Collapsed rail (desktop, checkbox not checked): icon in the middle. */
 .drawer-toggle:not(:checked) ~ .drawer-side .nav-link { justify-content: center; padding: 0; }
 
