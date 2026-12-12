@@ -109,3 +109,25 @@ class LoginLogoutTests(TestCase):
         strict = Client(enforce_csrf_checks=True)
         response = strict.post("/login/", {"username": "rahim", "password": PASSWORD}, secure=True)
         self.assertEqual(response.status_code, 403)
+
+
+@override_settings(STORAGES=PLAIN_STATIC)
+class FormFieldsLayoutTests(TestCase):
+    """partials/form_fields.html: label without colon, error under the input, aria links (DESIGN.md §6)."""
+
+    def test_label_has_no_colon(self):
+        response = self.client.get("/login/", secure=True)
+        self.assertContains(response, '<label for="id_username">Username</label>', html=True)
+        self.assertNotContains(response, "Username:")
+
+    def test_error_comes_after_its_input_and_is_linked(self):
+        response = self.client.post(
+            "/register/", {"username": "rahim", "password1": PASSWORD, "password2": "other"}, secure=True
+        )
+        html = response.content.decode()
+        input_at = html.index('id="id_password2"')
+        error_at = html.index('id="id_password2_error"')
+        self.assertLess(input_at, error_at)
+        tag = html[html.rindex("<input", 0, input_at):html.index(">", input_at)]
+        self.assertIn('aria-invalid="true"', tag)
+        self.assertIn('aria-describedby="id_password2_helptext id_password2_error"', tag)

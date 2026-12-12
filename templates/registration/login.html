@@ -2,13 +2,13 @@
 {% block title %}Log in - Bangla NewsLens{% endblock %}
 {% block content %}
   <h1>Log in</h1>
-  <p class="text-muted mt-1">Log in to save and see your predictions.</p>
+  <p class="text-muted mt-1">Log in to save and see your predictions</p>
 
   <div class="card card-shadow mt-6 max-w-md border border-base-300 bg-base-100">
     <div class="card-body">
       <form method="post" class="form-fields">
         {% csrf_token %}
-        {{ form.as_div }}
+        {% include "partials/form_fields.html" %}
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit" class="btn btn-primary mt-2 w-full">Log in</button>
       </form>
