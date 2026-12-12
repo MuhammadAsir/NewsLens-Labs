@@ -203,13 +203,16 @@
 .flip-ready .flip-side { grid-area: 1 / 1; backface-visibility: hidden; }
 .flip-ready .flip-back { transform: rotateY(180deg); }
 .flip-ready.is-flipped .flip-inner { transform: rotateY(180deg); }
-.flip-ready .flip-side[aria-hidden="true"] { pointer-events: none; }
+.flip-ready .flip-side { transition: visibility 0s; }
+.flip-ready .flip-side > .newspaper { height: 100%; }  /* the back is the same sheet, as tall as the front */
+/* Firefox can still paint the turned side mirrored, so hide it once the 500ms turn is over. */
+.flip-ready .flip-side[aria-hidden="true"] { pointer-events: none; visibility: hidden; transition: visibility 0s 500ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .newspaper-enter { animation: none; }
   /* No turning: the sides only fade. */
   .flip-ready .flip-inner, .flip-ready.is-flipped .flip-inner { transform: none; transition: none; }
   .flip-ready .flip-back { transform: none; }
-  .flip-ready .flip-side { backface-visibility: visible; transition: opacity 250ms ease; }
-  .flip-ready .flip-side[aria-hidden="true"] { opacity: 0; }
+  .flip-ready .flip-side { backface-visibility: visible; transition: opacity 250ms ease, visibility 0s; }
+  .flip-ready .flip-side[aria-hidden="true"] { opacity: 0; transition: opacity 250ms ease, visibility 0s 250ms; }
 }
