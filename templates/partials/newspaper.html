@@ -1,0 +1,48 @@
+{% load newspaper %}
+{# Front page of the result (DESIGN.md step 10). The headline is the user's own first sentence: NewsLens never writes one. #}
+{# Every piece of user text goes through {{ }} (autoescape), never |safe. #}
+<article class="newspaper">
+  <header class="masthead">
+    <p class="masthead-name font-heading">NewsLens</p>
+    <div class="masthead-line text-muted text-sm">
+      <span>{{ prediction.created_at|date:"l, j F Y" }}</span>
+      <span>The page for your article</span>
+      <span class="truncate" title="{{ prediction.model_version.name }}">{{ prediction.model_version.name }}</span>
+    </div>
+  </header>
+
+  <div class="newspaper-grid">
+    <div class="min-w-0">
+      <p class="cat-label" data-cat="{{ prediction.category_key }}"><span class="cat-dot" aria-hidden="true"></span>{{ prediction.category }}</p>
+      <p class="text-muted mt-2 text-sm tabular-nums">{{ prediction.confidence_percent }}% sure</p>
+      <h1 id="front-title" class="headline" lang="bn" tabindex="-1">{{ prediction.text|first_sentence }}</h1>
+      <p class="text-muted mt-2 text-sm">The headline is the first sentence of your own text. NewsLens does not write headlines.</p>
+
+      {% if prediction.warnings %}
+        <div class="mt-4 flex flex-col gap-2">
+          {% for warning in prediction.warnings %}
+            <div role="status" class="alert alert-warning message"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ warning }}</span></div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <p class="article-columns" lang="bn">{{ prediction.text }}</p>
+    </div>
+
+    <aside class="other-sections" aria-labelledby="other-title">
+      <h2 id="other-title" class="other-title">Other sections</h2>
+      <ul class="mt-3 flex flex-col gap-4">
+        {% for name, percent in probabilities %}{% if name != prediction.category %}
+          <li data-cat="{{ name|category_key }}">
+            <div class="flex items-center justify-between gap-2">
+              <span><span class="cat-dot" aria-hidden="true"></span> {{ name }}</span>
+              <span class="tabular-nums">{{ percent }}%</span>
+            </div>
+            <progress class="progress cat-progress" value="{{ percent }}" max="100" aria-label="{{ name }} {{ percent }}%"></progress>
+            <p class="text-muted text-sm">No article in this section</p>
+          </li>
+        {% endif %}{% endfor %}
+      </ul>
+    </aside>
+  </div>
+</article>

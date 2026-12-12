@@ -267,7 +267,7 @@ class DetailTests(FlowTestCase):
         prediction = self.make_prediction(self.user, warnings=["This text is short."])
         self.client.force_login(self.user)
         response = self.client.get(f"/predict/{prediction.pk}/", secure=True)
-        self.assertContains(response, "<h1>Crime</h1>", html=True)
+        self.assertContains(response, 'data-cat="crime"')  # step 10: the h1 is now the headline, the category a label
         self.assertContains(response, "94.0%")
         self.assertContains(response, "This text is short.")
         for name in CATEGORIES:
