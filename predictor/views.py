@@ -4,10 +4,12 @@ from datetime import datetime, timedelta
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from .constants import CATEGORIES
 from .forms import ArticleForm
 from .models import Prediction
 from .services import InvalidArticle, ModelNotReady, PredictionError, save_prediction
@@ -112,5 +114,24 @@ def prediction_detail(request, pk):
     return render(request, "predictor/prediction_detail.html", {
         "prediction": prediction,
         "probabilities": [(name, round(value * 100, 1)) for name, value in probabilities],
-        "confidence_percent": round(prediction.confidence * 100, 1),
     })
+
+
+HISTORY_PAGE_SIZE = 20
+
+
+@login_required
+def history(request):
+    """The user's own predictions, newest first, 20 per page, optional ?category= filter."""
+    predictions = (
+        Prediction.objects.for_user(request.user)  # never .all(): only this user's rows
+        .select_related("model_version")
+        .order_by("-created_at", "-pk")
+    )
+    category = request.GET.get("category", "")
+    if category not in CATEGORIES:  # anything else is ignored: show all
+        category = ""
+    if category:
+        predictions = predictions.filter(category=category)
+    page = Paginator(predictions, HISTORY_PAGE_SIZE).get_page(request.GET.get("page"))
+    return render(request, "predictor/history.html", {"page": page, "category": category, "categories": CATEGORIES})

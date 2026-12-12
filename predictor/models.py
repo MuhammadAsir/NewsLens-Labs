@@ -69,6 +69,15 @@ class Prediction(models.Model):
     def __str__(self):
         return f"{self.category} ({self.confidence:.2f}) for {self.user}"
 
+    @property
+    def category_key(self):
+        """The data-cat value in app.css: first word in lower case ("International Affairs" -> "international")."""
+        return self.category.split()[0].lower()
+
+    @property
+    def confidence_percent(self):
+        return round(self.confidence * 100, 1)
+
 
 def validate_basename(value):
     if os.path.basename(value) != value or "\\" in value:

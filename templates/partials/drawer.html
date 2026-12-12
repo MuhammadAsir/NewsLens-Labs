@@ -49,8 +49,7 @@
           </a>
         </li>
         <li>
-          {# পরের ধাপে {% url 'history' %} এ বদলাবে #}
-          <a href="/predict/history/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="History"
+          <a href="{% url 'history' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="History"
              {% if current == "history" %}aria-current="page"{% endif %}>
             <i class="bi bi-clock-history" aria-hidden="true"></i><span class="is-drawer-close:sr-only">History</span>
           </a>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}History - Bangla NewsLens{% endblock %}
+{% block content %}
+  <h1>History</h1>
+  <p class="text-muted mt-1">Your own predictions, newest first</p>
+
+  <nav aria-label="Filter by category" class="mt-6 flex flex-wrap gap-2">
+    {# Buttons, not pills: touch targets must be at least 44px. The chosen filter is the primary button. #}
+    <a href="{% url 'history' %}" class="btn {% if category %}border-base-300 bg-base-100{% else %}btn-primary{% endif %}"
+       {% if not category %}aria-current="page"{% endif %}>All</a>
+    {% for name in categories %}
+      <a href="{% url 'history' %}?category={{ name|urlencode }}" class="btn {% if name == category %}btn-primary{% else %}border-base-300 bg-base-100{% endif %}"
+         {% if name == category %}aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if page.object_list %}
+    <div class="card card-shadow mt-6 border border-base-300 bg-base-100">
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead class="bg-base-200">
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Text</th>
+              <th scope="col">Category</th>
+              <th scope="col" class="text-right">Confidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for prediction in page.object_list %}
+              <tr>
+                <td class="whitespace-nowrap tabular-nums">{{ prediction.created_at|date:"j M Y, H:i" }}</td>
+                <td><a class="link" lang="bn" href="{% url 'prediction_detail' prediction.pk %}">{{ prediction.text|truncatechars:80 }}</a></td>
+                <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ prediction.category_key }}" aria-hidden="true"></span> {{ prediction.category }}</td>
+                <td class="text-right tabular-nums">{{ prediction.confidence_percent }}%</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if page.has_other_pages %}
+      <nav aria-label="Pages" class="mt-6 flex items-center gap-4">
+        {% if page.has_previous %}
+          <a class="btn border-base-300 bg-base-100" href="?{% if category %}category={{ category|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>
+        {% endif %}
+        <span class="text-muted tabular-nums">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}
+          <a class="btn border-base-300 bg-base-100" href="?{% if category %}category={{ category|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% elif category %}
+    <p class="mt-6">You have no {{ category }} predictions yet.</p>
+    <a href="{% url 'history' %}" class="btn btn-primary mt-4">Show all</a>
+  {% else %}
+    <p class="mt-6">You have not classified any article yet.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary mt-4">Classify an article</a>
+  {% endif %}
+{% endblock %}
