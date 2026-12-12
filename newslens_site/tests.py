@@ -35,7 +35,7 @@ class HealthCheckTests(TestCase):
     def test_unknown_page_uses_404_template(self):
         response = self.client.get("/nonexistent/", secure=True)
         self.assertEqual(response.status_code, 404)
-        self.assertContains(response, "404 - Page not found", status_code=404)
+        self.assertContains(response, "<h1>Page not found</h1>", status_code=404)
 
 
 class SettingsTests(SimpleTestCase):
