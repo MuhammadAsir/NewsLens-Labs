@@ -59,3 +59,13 @@ Django + DRF, PostgreSQL (production) / SQLite (local), daisyUI + Tailwind v4, R
 - D7: `MODEL_CARD.md` Python-Markdown এ দেখানো হবে
 - D8: CDN ব্যবহার
 - D9: হার সীমা (rate limit) নেই
+
+## Design নিয়ম
+- যেকোনো UI, template, CSS, chart বানানো বা বদলানোর আগে `docs/DESIGN.md` পড়বে।
+- `DESIGN.md` তে নেই এমন রঙ, font, মাপ বা component নিজে বানাবে না। দরকার হলে প্রশ্ন করো; উত্তর পেলে আগে `DESIGN.md` আপডেট, তারপর কোড।
+- কোনো daisyUI component ব্যবহারের আগে দেখো তার রঙের variable `DESIGN.md` §৩ এ আছে কিনা; না থাকলে সেই component নয় (যেমন `badge-secondary`, `badge-accent`; secondary আর accent নেই)।
+- রঙ শুধু `frontend/src/app.css` এ। অন্য কোথাও হেক্স নয়। Plotly রঙ CSS variable থেকে।
+- Tailwind class নাম জোড়া লাগিয়ে বানাবে না। Template কোড কেবল `templates/` এ।
+- CSS বদলালে `npm run build:css` চালিয়ে `static/css/app.built.css` commit করবে।
+- UI ধাপ শেষে `/unslop`; `/apple-design` শুধু ছোট transition (drawer, newspaper আসা, flip)।
+- Skill এর পরামর্শ `DESIGN.md` এর সাথে না মিললে `DESIGN.md` জিতবে, আমাকে জানাবে।
