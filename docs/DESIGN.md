@@ -105,6 +105,56 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 
 ---
 
+## ধাপ ১০: Home, Result, Flip (`docs/DESIGN_SPEC.md` §১০ থেকে হুবহু)
+
+### Home (/ , template: templates/predictor/home.html)
+- Hero: h1 "Paste a Bangla article. See which page it belongs on." (text-wrap: balance), বর্ণনা এক লাইন, পেছনে শুধু --glow।
+- বড় box (card, radius 20px): ArticleForm এর text textarea (min-height 150px, label দৃশ্যমান না হলে sr-only, placeholder "এখানে একটি পুরো বাংলা সংবাদ paste করুন…"), ছোট লেখা "Bangla only · at least 20 words · the model reads the first 300 words" আর শব্দ গণনা (static/js/home.js, ২০ লাইন; গণনা শুধু আনুমানিক, সার্ভারের যাচাই-ই চূড়ান্ত), ডানে গোল submit বোতাম (aria-label "Classify")।
+- Submit: Tamij এর সিদ্ধান্ত অনুযায়ী Enter = submit, Shift+Enter = নতুন লাইন; গোল বোতাম আর Ctrl/Cmd+Enter ও কাজ করবে। (ঝুঁকি: লম্বা লেখা টাইপ করার সময় অনিচ্ছায় submit হতে পারে। paste এ হয় না। ২০ শব্দের কম হলে শুধু error দেখায়, তাই ক্ষতি নেই। Tamij চাইলে এটা "শুধু Ctrl/Cmd+Enter" এ বদলাতে পারে, তখন DESIGN.md আগে বদলাও।)
+- Error: box লাল border, নিচে ⚠ + বাংলা বার্তা (aria-describedby, aria-invalid), লেখা মুছবে না।
+- Box এর নিচে pill toggle "Article | CSV batch" (daisyUI tabs; CSV batch → /predict/batch/, guest এ login) আর এক লাইনের pill note: guest এ "You can type without an account. Pressing Enter asks you to log in, and your text is kept." (বাক্যটি শুধু ধাপ ৮ এ session সংরক্ষণ কাজ করলে রাখো), login করা থাকলে "Predictions you make are saved to your History."
+- সার্ভারে error "প্রক্রিয়া ব্যর্থ" (PredictionError) হলে লেখা বক্সে থাকে আর বার্তা "এখন ফল দেওয়া যাচ্ছে না, আবার চেষ্টা করুন।"
+
+### Result (/predict/<id>/, templates/predictor/prediction_detail.html, partial: templates/partials/newspaper.html)
+- উপরে ছোট এক-লাইন সারাংশ (কেটে) আর "Another article" বোতাম।
+- Masthead: উপরে 3px double দাগ, মাঝে "NewsLens" (heading font), নিচে এক লাইনে বাঁয়ে তারিখ (prediction এর created_at, ইংরেজি, উদাহরণ Thursday, 10 December 2026), মাঝে "The page for your article", ডানে model নাম (ModelVersion.name যেমন আছে, লম্বা হলে কাটা + title attribute; নাম নিজে বানাবে না)।
+- Lead: category label (বিন্দু + নাম, বড় হাতের, নিচে ওই রঙের 3px দাগ), "NN% sure", শিরোনাম = user এর লেখার প্রথম বাক্য (view/template tag এ গণনা: প্রথম "।", "?", "!" বা নতুন লাইন পর্যন্ত, সর্বোচ্চ 160 অক্ষর; নিজে শিরোনাম বানাবে না; নিচে ছোট লেখা "The headline is the first sentence of your own text. NewsLens does not write headlines."), তারপর পুরো লেখা দুই column এ (Tailwind columns-2, ছোট screen এ 1, column rule 1px base-300, 16px, line-height 1.95)।
+- Aside "Other sections": বাকি ৬ category, প্রতিটায় বিন্দু + নাম + %, ছোট bar, "No article in this section"। Probability সার্ভার থেকে (prediction.probabilities), JS এ গণনা নয়।
+- Warnings: prediction.warnings যেমন আছে (--warning), নিজে নতুন সীমা বা বার্তা নয়।
+- "Flip the page" বোতাম (ধাপ নিচে)।
+- আসার animation: opacity + 8px নিচ থেকে, 250ms, prefers-reduced-motion এ বন্ধ।
+- ব্যবহারকারীর লেখা শুধু autoescape এ ({{ }}), |safe নয়।
+
+### Flip (static/js/flip.js, ৩০ লাইনের মধ্যে)
+- দুই পিঠ একই grid cell (grid-area: 1/1) যাতে উচ্চতা বড়টার সমান হয়। CSS 3D rotateY(180deg), backface-visibility: hidden, 500ms, বোতাম চাপলে .is-flipped টগল (hover এ নয়), বোতামে aria-pressed, লুকানো পিঠে inert + aria-hidden, ফোকাস নতুন পিঠের heading এ যায়।
+- prefers-reduced-motion: ঘোরা নেই, শুধু fade। JS বন্ধ থাকলে দুই পিঠ উপর-নিচে দেখাবে (progressive fallback)।
+- উল্টো পিঠ "Behind the page": (১) "What NN% means" (মডেলের নিজের score, নিশ্চয়তা নয়; fresh news এ ভুল prediction এও উচ্চ confidence পেয়েছে, সংখ্যা MODEL_CARD বা metrics থেকে, hardcode নয়); (২) "What the model read": word_count, ৩০০ এর বেশি হলে কত বাদ (সংখ্যা prediction.word_count থেকে, 300 settings থেকে/ model_config.max_len); (৩) "The model": ModelVersion এর নাম, test accuracy, fresh accuracy (DB থেকে); (৪) "Be careful when": লেখা ছোট, মিশ্র বিষয়, নতুন খবর; Model Card এর link; "Flip back" বোতাম।
+- "কেন এই category" ব্যাখ্যা বা top words বানাবে না।
+- Safari এ বাংলা লেখা 3D transform এ ঝাপসা হয় কিনা: Chrome আর Firefox এ screenshot দিয়ে দেখো; Safari না থাকলে স্পষ্ট লিখে দাও "Safari যাচাই হয়নি"।
+
+### ধাপ ১০ এর সিদ্ধান্ত (grill, ২০২৬-১২-১২; উপরের লেখার সঙ্গে অমিল হলে এগুলো জিতবে)
+- বার্তা English (ধাপ ৮ এর সিদ্ধান্ত); শুধু placeholder বাংলায়, `lang="bn"`।
+- Enter: desktop এ Enter = submit, Shift+Enter = নতুন লাইন; touch যন্ত্রে (`pointer: coarse`) Enter = নতুন লাইন, submit গোল বোতাম বা Ctrl/Cmd+Enter। IME লেখার মাঝে (`isComposing`) Enter কখনো submit নয়।
+- Submit এর পর বোতাম বন্ধ আর "Classifying…" (দুবার submit নয়); `pageshow` এ আবার চালু (Back/bfcache)।
+- গোল submit বোতামের icon: `bi-arrow-right`।
+- শব্দ গণনা (home.js): যে টুকরোয় অন্তত একটা বাংলা letter আছে (সংখ্যা নয়), দেখায় "N Bangla words", `aria-live` নয়।
+- "CSV batch" tab: সরাসরি `/predict/batch/` (ধাপ ১১ এ `{% url 'batch' %}`), guest এ `login?next=/predict/batch/`।
+- Hero এর বর্ণনা: "NewsLens reads up to {max_len} Bangla words and picks one of {category সংখ্যা} news sections." (সংখ্যা template tag থেকে)।
+- Result এর উপরের এক-লাইন সারাংশ: লেখার প্রথম ~80 অক্ষর + "Another article"।
+- শিরোনাম: প্রথম "।", "?", "!" (চিহ্নসহ) বা নতুন লাইনের আগে; 160 অক্ষরে না থামলে শেষ ফাঁকে কেটে "…"। মূল লেখা পুরোটা (প্রথম বাক্যসহ)।
+- Layout: lg এ বাঁয়ে lead + লেখা (২/৩), ডানে "Other sections" (১/৩); lg এর নিচে aside নিচে; লেখা md থেকে columns-2।
+- Warnings lead এর নিচে; "Delete this prediction" (`btn-error`) newspaper এর নিচে; probability table এর জায়গায় aside।
+- "What NN% means": "On {n} fresh articles the model was wrong {k} times; its most confident wrong answer had {m}% confidence." (`fresh_predictions.csv` থেকে চলার সময়; ফাইল না থাকলে বাক্য লুকানো)।
+- "What the model read": `max_len` আসে `model_config.json` থেকে; বাদ = word_count − max_len (০ এর বেশি হলে)।
+- "The model": test আর fresh accuracy % এ এক দশমিক; fresh খবরের সংখ্যা `fresh_metrics.json` এর `n_articles` থেকে (না পেলে শুধু সংখ্যা লুকানো)।
+- Model Card link সরাসরি `/model-card/` (ধাপ ১৪ এ `{% url 'model_card' %}`)।
+- JS ছাড়া: flip বোতাম `hidden`, দুই পিঠ উপর-নিচে।
+- আসার animation শুধু Result এর newspaper এ; reduced-motion এ বন্ধ, flip শুধু fade।
+- Category label বড় হাতের: `text-transform: uppercase`, বাড়তি letter-spacing নয়।
+- UI যাচাই: `scripts/ui_check.mjs` (Playwright, package.json এ নয়)।
+
+---
+
 ## daisyUI থেকে নেওয়া
 - Theme ব্যবস্থা: `@plugin "daisyui/theme"` (`newslens`, শুধু light), `data-theme="newslens"`।
 - Drawer: `drawer`, `lg:drawer-open`, `drawer-toggle`, `drawer-content`, `drawer-side`, `drawer-overlay`, `drawer-button`; icon-rail variant `is-drawer-close:` / `is-drawer-open:`।
