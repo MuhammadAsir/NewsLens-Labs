@@ -138,3 +138,78 @@
 .form-fields .helptext ul { list-style: disc; padding-left: 1.25rem; }
 .errorlist { color: var(--color-error); font-size: 0.875rem; margin-top: 0.25rem; }
 .errorlist li::before { content: "⚠ "; }
+
+/* ---- Step 10: Home, Result (newspaper) and Flip. Values from DESIGN.md "ধাপ ১০". ---- */
+
+/* Home */
+.hero-title { font-size: 3rem; text-wrap: balance; }
+.article-box {
+  background: var(--color-base-100); border: 1px solid var(--color-base-300);
+  border-radius: 20px; padding: 24px;
+}
+.article-box:focus-within { outline: 2px solid var(--color-info); outline-offset: 2px; }  /* the box carries the ring */
+.article-box:has(textarea[aria-invalid="true"]) { border-color: var(--color-error); }
+.article-box textarea {
+  display: block; width: 100%; min-height: 150px; padding: 0; border: 0;
+  background: transparent; line-height: 1.7; resize: vertical;
+}
+.article-box textarea:focus-visible { outline: none; }
+.tabs .tab { min-height: 2.75rem; }  /* touch target */
+
+/* Result: one newspaper page */
+.newspaper {
+  background: var(--color-base-100); border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-box); padding: 24px;
+  box-shadow: 0 1px 2px rgba(27, 31, 42, 0.06), 0 4px 12px rgba(27, 31, 42, 0.04);
+}
+.masthead { border-top: 3px double var(--color-base-content); padding-top: 12px; text-align: center; }
+.masthead-name { font-size: 2rem; font-weight: 700; line-height: 1.3; max-width: none; }
+.masthead-line {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
+  margin-top: 8px; padding: 8px 0; border-block: 1px solid var(--color-base-300);
+}
+.masthead-line > span { min-width: 0; }
+.newspaper-grid { margin-top: 24px; }
+@media (min-width: 1024px) {
+  .newspaper-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; }
+}
+.cat-label {
+  display: inline-flex; align-items: center; gap: 8px; padding-bottom: 4px;
+  border-bottom: 3px solid var(--c); font-weight: 600; text-transform: uppercase;
+}
+.headline { margin-top: 12px; font-family: var(--font-heading); font-size: 2rem; line-height: 1.3; }
+.article-columns {
+  max-width: none; margin-top: 24px; white-space: pre-line;
+  font-size: 1rem; line-height: 1.95;
+  column-rule: 1px solid var(--color-base-300); column-gap: 16px;
+}
+@media (min-width: 768px) { .article-columns { column-count: 2; } }
+.other-sections { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--color-base-300); }
+@media (min-width: 1024px) {
+  .other-sections { margin-top: 0; padding-top: 0; border-top: 0; padding-left: 32px; border-left: 1px solid var(--color-base-300); }
+}
+.other-title { font-size: 1.25rem; }
+.cat-progress { width: 100%; margin-top: 4px; color: var(--c); background-color: var(--color-base-300); }
+.back-grid { margin-top: 24px; display: grid; gap: 24px; }
+@media (min-width: 768px) { .back-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Arrival: fade and rise 8px, 250ms. */
+@keyframes newspaper-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.newspaper-enter { animation: newspaper-rise 250ms ease-out both; }
+
+/* Flip: both sides in one grid cell; .flip-ready comes from flip.js (without JS the sides stack). */
+.flip:not(.flip-ready) .flip-side + .flip-side { margin-top: 24px; }
+.flip-ready .flip-inner { display: grid; transform-style: preserve-3d; transition: transform 500ms ease; }
+.flip-ready .flip-side { grid-area: 1 / 1; backface-visibility: hidden; }
+.flip-ready .flip-back { transform: rotateY(180deg); }
+.flip-ready.is-flipped .flip-inner { transform: rotateY(180deg); }
+.flip-ready .flip-side[aria-hidden="true"] { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .newspaper-enter { animation: none; }
+  /* No turning: the sides only fade. */
+  .flip-ready .flip-inner, .flip-ready.is-flipped .flip-inner { transform: none; transition: none; }
+  .flip-ready .flip-back { transform: none; }
+  .flip-ready .flip-side { backface-visibility: visible; transition: opacity 250ms ease; }
+  .flip-ready .flip-side[aria-hidden="true"] { opacity: 0; }
+}
