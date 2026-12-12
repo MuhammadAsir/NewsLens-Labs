@@ -152,6 +152,8 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - আসার animation শুধু Result এর newspaper এ; reduced-motion এ বন্ধ, flip শুধু fade।
 - Category label বড় হাতের: `text-transform: uppercase`, বাড়তি letter-spacing নয়।
 - UI যাচাই: `scripts/ui_check.mjs` (Playwright, package.json এ নয়)।
+- Guest নোট (unslop, ২০২৬-১২-১২): "You can type without an account. Pressing Classify asks you to log in, and your text is kept." (phone এ Enter নতুন লাইন, তাই "Enter" নয়)।
+- Flip এর পর পেছনের পাতা সামনের সমান লম্বা (একই কাগজ); লুকানো পিঠ 500ms পরে `visibility: hidden` (Firefox এ উল্টো লেখা দেখা যেত)। লম্বা শব্দ: `.article-columns` আর `.headline` এ `overflow-wrap: anywhere`।
 
 ---
 
