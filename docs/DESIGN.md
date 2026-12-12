@@ -17,6 +17,7 @@ Backend আর design দুটোতেই এই নাম ব্যবহা�
 | URL name: Home | `home` (/) |
 | URL name: Result | `prediction_detail` (/predict/<int:pk>/) |
 | URL name: History | `history` (/predict/history/) |
+| URL name: Delete | `prediction_delete` (/predict/<int:pk>/delete/, শুধু POST) |
 | Session key | `pending_article` (আর `pending_article_at`, `pending_article_tried`) |
 | Template: layout | `templates/base.html`, `templates/partials/drawer.html` |
 | Template: newspaper | `templates/partials/newspaper.html` |
