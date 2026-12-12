@@ -63,16 +63,23 @@ def _classify(request, form, text, automatic):
         return render(request, HOME_TEMPLATE, {"form": form})
     except ModelNotReady:
         logger.error("No active LSTM model version. Run: python manage.py seed_model_version")
-        form.add_error(None, MODEL_ERROR)
-        return render(request, HOME_TEMPLATE, {"form": form}, status=503)  # session left as it is
-    except PredictionError:
-        form.add_error(None, MODEL_ERROR)  # classify() already logged it, without the text
-        return render(request, HOME_TEMPLATE, {"form": form}, status=503)  # session left as it is
+        return _model_error(request, form)
+    except PredictionError:  # classify() already logged it, without the text
+        return _model_error(request, form)
 
     _forget_pending(request.session)  # only after a successful save
     if automatic:
         messages.success(request, "Your saved text was classified.")
     return redirect("prediction_detail", pk=prediction.pk)
+
+
+def _model_error(request, form):
+    """503 with the text still in the box. The kept text in the session is not touched."""
+    form.add_error(None, MODEL_ERROR)
+    # SessionMiddleware does not save the session for 5xx responses, so save it here;
+    # otherwise the "tried" mark is lost and every visit to Home would run the model again.
+    request.session.save()
+    return render(request, HOME_TEMPLATE, {"form": form}, status=503)
 
 
 def _pending_text(request):
