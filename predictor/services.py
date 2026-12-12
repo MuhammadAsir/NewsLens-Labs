@@ -9,9 +9,10 @@ import threading
 import time
 
 from django.conf import settings
+from django.db import transaction
 from newslens_predict import InvalidArticle, NewsLensPredictor  # noqa: F401  (InvalidArticle is re-exported)
 
-from .models import ModelVersion
+from .models import ModelVersion, Prediction
 
 logger = logging.getLogger("predictor")
 
@@ -110,3 +111,26 @@ def get_active_model_version(kind="lstm"):
     if version is None:
         raise ModelNotReady(f"No active {kind} model version. Run: python manage.py seed_model_version")
     return version
+
+
+def save_prediction(user, text):
+    """Classify text with the LSTM and store it for user. Returns the new Prediction.
+
+    Raises ModelNotReady, InvalidArticle or PredictionError before anything is saved.
+    Logs numbers only, never the text.
+    """
+    started = time.perf_counter()
+    version = get_active_model_version("lstm")
+    result = classify(text)  # always LSTM; no fallback to LR
+    with transaction.atomic():  # the row is written whole or not at all
+        prediction = Prediction.objects.create(
+            user=user, text=text, word_count=result["word_count"], category=result["category"],
+            confidence=result["confidence"], probabilities=result["probabilities"],
+            warnings=result["warnings"], model_version=version,
+        )
+    logger.info(
+        "Prediction %s saved: user=%s category=%s confidence=%.4f words=%s time=%dms",
+        prediction.pk, user.pk, prediction.category, prediction.confidence, prediction.word_count,
+        (time.perf_counter() - started) * 1000,
+    )
+    return prediction

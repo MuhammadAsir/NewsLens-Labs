@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+  {# Plain form for step 8. Step 10 turns this into the real Home page. #}
+  <h1>Bangla NewsLens</h1>
+  <p lang="bn" class="text-muted mt-1">বাংলা সংবাদ শ্রেণিবিন্যাস</p>
+
+  <div class="card card-shadow mt-6 max-w-3xl border border-base-300 bg-base-100">
+    <div class="card-body">
+      <form method="post" class="form-fields">
+        {% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button type="submit" class="btn btn-primary mt-2">Classify</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

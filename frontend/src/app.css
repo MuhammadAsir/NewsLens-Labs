@@ -120,7 +120,7 @@
 /* Django messages: icon + text + 4px line on the left. */
 .message { border-inline-start: 4px solid var(--color-base-content); }
 
-/* Django forms rendered with {{ form.as_div }} inside .form-fields */
+/* Django forms rendered with partials/form_fields.html inside .form-fields */
 .form-fields > div { margin-bottom: 1rem; }
 .form-fields label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
 .form-fields input:not([type="hidden"]):not([type="checkbox"]) {
@@ -128,7 +128,12 @@
   background: var(--color-base-100); border: 1px solid var(--color-base-300);
   border-radius: var(--radius-field);
 }
-.form-fields input[aria-invalid="true"] { border-color: var(--color-error); }
+.form-fields textarea {
+  display: block; width: 100%; min-height: 2.75rem; padding: 0.625rem 0.875rem;
+  background: var(--color-base-100); border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-field);
+}
+.form-fields input[aria-invalid="true"], .form-fields textarea[aria-invalid="true"] { border-color: var(--color-error); }
 .form-fields .helptext { display: block; color: var(--muted); font-size: 0.875rem; margin-top: 0.25rem; }
 .form-fields .helptext ul { list-style: disc; padding-left: 1.25rem; }
 .errorlist { color: var(--color-error); font-size: 0.875rem; margin-top: 0.25rem; }

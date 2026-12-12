@@ -1,7 +1,100 @@
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, render
+import logging
+from datetime import datetime, timedelta
 
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+
+from .forms import ArticleForm
 from .models import Prediction
+from .services import InvalidArticle, ModelNotReady, PredictionError, save_prediction
+
+logger = logging.getLogger("predictor")
+
+# Session keys (DESIGN.md §2). The text waits here while a guest logs in or registers.
+PENDING = "pending_article"
+PENDING_AT = "pending_article_at"
+TRIED = "pending_article_tried"  # set once the automatic try after login has run: never try twice by itself
+
+MODEL_ERROR = "The model could not classify this text right now. Please try again."
+HOME_TEMPLATE = "predictor/home.html"
+
+
+def home(request):
+    if request.method == "POST":
+        form = ArticleForm(request.POST)
+        if not form.is_valid():
+            return render(request, HOME_TEMPLATE, {"form": form})  # 200, the text stays in the box
+        text = form.cleaned_data["text"]
+        if not request.user.is_authenticated:
+            # A guest never runs the model. Keep the text and ask them to log in.
+            request.session[PENDING] = text
+            request.session[PENDING_AT] = timezone.now().isoformat()
+            request.session.pop(TRIED, None)  # new text: one automatic try again
+            return redirect(f"{reverse('login')}?next={reverse('home')}")  # fixed path, not from user input
+        return _classify(request, form, text, automatic=False)
+
+    text = _pending_text(request)
+    if text is None:
+        return render(request, HOME_TEMPLATE, {"form": ArticleForm()})
+    if not request.user.is_authenticated or request.session.get(TRIED):
+        # Guest, or the automatic try already failed: show the kept text, do not run the model.
+        return render(request, HOME_TEMPLATE, {"form": ArticleForm(initial={"text": text})})
+
+    form = ArticleForm({"text": text})
+    if not form.is_valid():  # check again: the rules may have changed since the guest sent it
+        _forget_pending(request.session)
+        return render(request, HOME_TEMPLATE, {"form": form})
+    request.session[TRIED] = True
+    return _classify(request, form, form.cleaned_data["text"], automatic=True)
+
+
+def _classify(request, form, text, automatic):
+    """Save the prediction and redirect (POST-redirect-GET). On failure show the form with the text."""
+    try:
+        prediction = save_prediction(request.user, text)
+    except InvalidArticle as exc:
+        form.add_error("text", str(exc))
+        if automatic:
+            _forget_pending(request.session)
+        return render(request, HOME_TEMPLATE, {"form": form})
+    except ModelNotReady:
+        logger.error("No active LSTM model version. Run: python manage.py seed_model_version")
+        form.add_error(None, MODEL_ERROR)
+        return render(request, HOME_TEMPLATE, {"form": form}, status=503)  # session left as it is
+    except PredictionError:
+        form.add_error(None, MODEL_ERROR)  # classify() already logged it, without the text
+        return render(request, HOME_TEMPLATE, {"form": form}, status=503)  # session left as it is
+
+    _forget_pending(request.session)  # only after a successful save
+    if automatic:
+        messages.success(request, "Your saved text was classified.")
+    return redirect("prediction_detail", pk=prediction.pk)
+
+
+def _pending_text(request):
+    """The kept text, or None. Text older than PENDING_ARTICLE_TTL_MINUTES is removed with a message."""
+    text = request.session.get(PENDING)
+    if text is None:
+        return None
+    minutes = settings.PENDING_ARTICLE_TTL_MINUTES
+    try:
+        saved_at = datetime.fromisoformat(request.session.get(PENDING_AT, ""))
+    except (TypeError, ValueError):
+        saved_at = None
+    if saved_at is None or timezone.now() - saved_at > timedelta(minutes=minutes):
+        _forget_pending(request.session)
+        messages.info(request, f"Your saved text expired after {minutes} minutes. Please paste it again.")
+        return None
+    return text
+
+
+def _forget_pending(session):
+    for key in (PENDING, PENDING_AT, TRIED):
+        session.pop(key, None)
 
 
 @login_required
