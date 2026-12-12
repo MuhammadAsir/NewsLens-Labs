@@ -102,6 +102,11 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
+# --- One article (step 8). predictor.validators reads these; batch CSV uses the same validator. ---
+ARTICLE_MIN_WORDS = 20            # Bangla words with at least one Bangla letter (digits alone do not count)
+ARTICLE_MAX_CHARS = 20_000
+PENDING_ARTICLE_TTL_MINUTES = 30  # how long a guest's text waits in the session for login or register
+
 # --- Language and time ----------------------------------------------------------
 LANGUAGE_CODE = "en"
 TIME_ZONE = "Asia/Dhaka"
