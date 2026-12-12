@@ -1,16 +1,52 @@
 {% extends "base.html" %}
+{% load static newspaper %}
 {% block content %}
-  {# Plain form for step 8. Step 10 turns this into the real Home page. #}
-  <h1>Bangla NewsLens</h1>
-  <p lang="bn" class="text-muted mt-1">বাংলা সংবাদ শ্রেণিবিন্যাস</p>
+  {% model_max_len as max_len %}{% category_total as total %}
+  <section class="hero-glow -mx-4 px-4 pb-2 pt-6 sm:-mx-6 sm:px-6 lg:pt-10">
+    <h1 class="hero-title">Paste a Bangla article. See which page it belongs on.</h1>
+    <p class="text-muted mt-3">NewsLens reads up to {{ max_len }} Bangla words and picks one of {{ total }} news sections.</p>
+  </section>
 
-  <div class="card card-shadow mt-6 max-w-3xl border border-base-300 bg-base-100">
-    <div class="card-body">
-      <form method="post" class="form-fields">
-        {% csrf_token %}
-        {% include "partials/form_fields.html" %}
-        <button type="submit" class="btn btn-primary mt-2">Classify</button>
-      </form>
+  <form method="post" action="{% url 'home' %}" class="mt-8 max-w-3xl" data-article-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div role="alert" class="alert alert-error message mb-4"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{{ form.non_field_errors|join:" " }}</span></div>
+    {% endif %}
+
+    <div class="article-box card-shadow">
+      <label for="{{ form.text.id_for_label }}" class="sr-only">{{ form.text.label }}</label>
+      {{ form.text }}
+      <div class="mt-3 flex items-end justify-between gap-4">
+        <p class="text-muted text-sm">
+          Bangla only · at least 20 words · the model reads the first {{ max_len }} words<br>
+          <span class="tabular-nums" data-word-count></span>
+        </p>
+        <button type="submit" class="btn btn-primary btn-square shrink-0 rounded-full" aria-label="Classify" data-submit>
+          <i class="bi bi-arrow-right text-lg" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
+    {{ form.text.errors }}
+  </form>
+
+  <div class="mt-6 flex max-w-3xl flex-wrap items-center gap-4">
+    <nav aria-label="Input type" class="tabs tabs-box">
+      <a href="{% url 'home' %}" class="tab tab-active" aria-current="page">Article</a>
+      {% if user.is_authenticated %}
+        {# পরের ধাপে {% url 'batch' %} এ বদলাবে #}
+        <a href="/predict/batch/" class="tab">CSV batch</a>
+      {% else %}
+        <a href="{% url 'login' %}?next=/predict/batch/" class="tab">CSV batch</a>
+      {% endif %}
+    </nav>
+    <p class="pill text-muted">
+      {% if user.is_authenticated %}
+        Predictions you make are saved to your History.
+      {% else %}
+        You can type without an account. Pressing Enter asks you to log in, and your text is kept.
+      {% endif %}
+    </p>
   </div>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/home.js' %}" defer></script>{% endblock %}

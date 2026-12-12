@@ -8,7 +8,10 @@ class ArticleForm(forms.Form):
     # silently. The length limit is checked (with a message) in validate_article_text.
     text = forms.CharField(
         label="Article",
-        widget=forms.Textarea(attrs={"rows": 10}),
+        widget=forms.Textarea(attrs={
+            "rows": 6, "lang": "bn",
+            "placeholder": "এখানে একটি পুরো বাংলা সংবাদ paste করুন…",
+        }),
         error_messages={"required": "Please paste a news article."},
     )
 
