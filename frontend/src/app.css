@@ -91,6 +91,10 @@
   box-shadow: inset 3px 0 0 var(--highlight);
 }
 .nav-link .bi { font-size: 1.125rem; }
+/* Logout is <li><form><button class="nav-link">. daisyUI's menu styles every direct child of li (here the form):
+   its padding pushed Logout 12px right of the other items, and its grid shrank the button to the icon (18px) in
+   the 72px rail. The button already has the nav-link padding and w-full. */
+.menu li > form { padding: 0; display: block; }
 /* Drawer group names: daisyUI draws them in 40% ink (contrast ~2.5 on white). --muted gives 5.86. */
 .menu-title { color: var(--muted); }
 /* Collapsed rail (desktop, checkbox not checked): icon in the middle. */
