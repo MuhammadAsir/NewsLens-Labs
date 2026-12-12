@@ -122,5 +122,7 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - `.message`: Django message এর বাঁ ৪px দাগ (`--color-base-content`)।
 - Category: `[data-cat="..."]` দিয়ে `--c` ঠিক হয়, `.cat-dot` সেই রঙে বিন্দু।
 - `.form-fields`: Django form এর input/label/error এর চেহারা (input ≥ 44px, error এ ⚠ আর `--color-error`)।
+- `templates/partials/form_fields.html`: form এর field §৬ এর ক্রমে দেখায় (label কোলন ছাড়া, help, input, তার নিচে error); `aria-describedby` আর `aria-invalid` Django নিজে বসায়।
+- `.menu-title` (drawer এর group নাম) `--muted` রঙে, কারণ daisyUI এর 40% ink সাদার উপর contrast ~2.5 দিত। `.link` `--color-info` রঙে (§৩: link)।
 - Rail এর মাপ: খোলা 264px, বন্ধ 72px (`is-drawer-open:w-[264px]`, `is-drawer-close:w-[72px]`)।
 - JS: `static/js/drawer.js` (collapse অবস্থা `localStorage` এ, Esc এ বন্ধ), `static/js/plotly_theme.js` (CSS variable থেকে রঙ)।
