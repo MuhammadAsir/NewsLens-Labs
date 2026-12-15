@@ -56,6 +56,10 @@ class SettingsTests(SimpleTestCase):
         self.assertTrue(settings.CSRF_COOKIE_SECURE)
         self.assertEqual(settings.X_FRAME_OPTIONS, "DENY")
 
+    def test_healthz_is_exempt_from_the_https_redirect(self):
+        settings = load_settings({"SECRET_KEY": "x"})
+        self.assertEqual(settings.SECURE_REDIRECT_EXEMPT, [r"^healthz$"])
+
     def test_render_hostname_is_allowed_and_trusted(self):
         settings = load_settings({"SECRET_KEY": "x", "RENDER_EXTERNAL_HOSTNAME": "news.onrender.com"})
         self.assertIn("news.onrender.com", settings.ALLOWED_HOSTS)
@@ -68,6 +72,26 @@ class SettingsTests(SimpleTestCase):
     def test_no_database_url_selects_sqlite(self):
         settings = load_settings({"SECRET_KEY": "x"})
         self.assertIn("sqlite3", settings.DATABASES["default"]["ENGINE"])
+
+
+# The production redirect settings (DEBUG=false), applied to real requests over plain HTTP.
+PRODUCTION = load_settings({"SECRET_KEY": "x"})
+
+
+@override_settings(STORAGES=PLAIN_STATIC, SECURE_SSL_REDIRECT=True,
+                   SECURE_REDIRECT_EXEMPT=PRODUCTION.SECURE_REDIRECT_EXEMPT)
+class HttpsRedirectTests(TestCase):
+    def test_healthz_over_http_checks_the_database_instead_of_redirecting(self):
+        response = self.client.get("/healthz")  # plain HTTP, no X-Forwarded-Proto, like a health check may be
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_other_pages_over_http_still_redirect_to_https(self):
+        for url in ["/", "/healthz/", "/healthzx", "/predict/history/"]:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 301)
+                self.assertTrue(response["Location"].startswith("https://"))
 
 
 # --- API error shape: a tiny view that always raises 404 --------------------------

@@ -125,6 +125,9 @@ STORAGES = {
 # --- Security (only when DEBUG is false) -------------------------------------------
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
+    # Render's health check may come over plain HTTP. A redirect counts as "healthy" without touching the
+    # database, so /healthz answers directly (it only returns {"status": "ok"} or an error).
+    SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     # Render ends TLS in front of the app and tells us the original scheme in this header.
