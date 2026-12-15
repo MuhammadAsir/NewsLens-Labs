@@ -226,6 +226,7 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
   - control একটা `<form method="get">` এ।
   - JS থাকলে মান বদলালে API থেকে এনে chart আর table নতুন করে আঁকে, reload নয়; URL `history.replaceState` এ বদলায়।
   - JS ছাড়া "Apply" বোতাম, anchor `#article-lengths` / `#top-words`।
+  - পাতার URL এর নাম (দুই form এ `category` থাকায় আলাদা): `lengths_bin`, `lengths_max`, `lengths_category`, `lengths_split`, `words_category`। প্রতিটা form অন্য form এর মান hidden input এ রাখে, যাতে একটা বদলালে অন্যটা না হারায়। API এর নাম বদলায় না।
   - পাতার URL এ অবৈধ মান থাকলে সেই chart ডিফল্টে ফেরে, সঙ্গে বার্তা "Unknown value, showing the default."। শুধু API 400 দেয়।
 - **টিমের লেখা:**
   - ফাইল `analysis/story_text/<chart>.md`, Python-Markdown এ দেখানো।
@@ -259,4 +260,4 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - `.menu-title` (drawer এর group নাম) `--muted` রঙে, কারণ daisyUI এর 40% ink সাদার উপর contrast ~2.5 দিত। `.link` `--color-info` রঙে (§৩: link)।
 - Rail এর মাপ: খোলা 264px, বন্ধ 72px (`is-drawer-open:w-[264px]`, `is-drawer-close:w-[72px]`)।
 - JS: `static/js/drawer.js` (collapse অবস্থা `localStorage` এ, Esc এ বন্ধ), `static/js/plotly_theme.js` (CSS variable থেকে রঙ)।
-- Data Story: `.story-chart` (উচ্চতা 360px), `.story-chart-tall` (480px), `.story-placeholder` (`--muted`)। `static/js/story.js` (API থেকে এনে আঁকা, control, heatmap এর লেখার রঙ)।
+- Data Story: `.story-chart` (উচ্চতা 360px), `.story-chart-tall` (480px), `.story-placeholder` (`--muted`), `.story-text` (টিমের Markdown: অনুচ্ছেদের ফাঁক, তালিকার বিন্দু, শিরোনামের মাপ body র মাপে)। `static/js/story.js` (API থেকে এনে আঁকা, control, heatmap এর লেখার রঙ)।
