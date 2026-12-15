@@ -216,6 +216,8 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 ### Chart এর নিয়ম
 - **প্রতিটা অংশ একটা card:** h2, এক লাইনের বর্ণনা `--muted`, control (থাকলে), chart, `<details>` "Show the numbers" (সার্ভার-render করা table), তারপর টিমের ব্যাখ্যা।
 - **উচ্চতা:** chart 360px। Heatmap আর আড়াআড়ি bar 480px। প্রস্থ card এর পুরোটা। সব chart 360px প্রস্থে পরীক্ষা হবে।
+- **সরু পর্দায় heatmap (সিদ্ধান্ত ২০২৬-১২-১৫):** heatmap এর ন্যূনতম প্রস্থ 560px। তার চেয়ে সরু card এ heatmap একটা আড়াআড়ি scroll wrapper এ থাকে, table এর মতো (§৬)। Wrapper এ `tabindex="0"`, `role="region"` আর `aria-label`, যাতে keyboard দিয়েও scroll করা যায়। লেবেল বা সংখ্যা ছোট করা হয় না।
+- **Legend:** chart এর উপরে, আড়াআড়ি (অক্ষের লেবেলের উপর পড়ে না)।
 - **Plotly:** `displayModeBar: false`, `dragmode: false`, hover tooltip থাকে, `responsive: true`। রঙ আর font শুধু `plotly_theme.js` থেকে।
 - **Accessibility:** chart এর `<div>` এ `role="img"` আর ছোট `aria-label`। JS বা Plotly ছাড়াও table কাজ করে।
 - **Plotly CDN:** `plotly.js-dist-min@4.3.1` (jsDelivr)।
@@ -260,4 +262,4 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - `.menu-title` (drawer এর group নাম) `--muted` রঙে, কারণ daisyUI এর 40% ink সাদার উপর contrast ~2.5 দিত। `.link` `--color-info` রঙে (§৩: link)।
 - Rail এর মাপ: খোলা 264px, বন্ধ 72px (`is-drawer-open:w-[264px]`, `is-drawer-close:w-[72px]`)।
 - JS: `static/js/drawer.js` (collapse অবস্থা `localStorage` এ, Esc এ বন্ধ), `static/js/plotly_theme.js` (CSS variable থেকে রঙ)।
-- Data Story: `.story-chart` (উচ্চতা 360px), `.story-chart-tall` (480px), `.story-placeholder` (`--muted`), `.story-text` (টিমের Markdown: অনুচ্ছেদের ফাঁক, তালিকার বিন্দু, শিরোনামের মাপ body র মাপে)। `.story-controls`: chart এর control এর label আর `<select>`; select দেখতে `.form-fields` এর input এর মতো (উচ্চতা ≥ 44px, base-100, border base-300, `--radius-field`), daisyUI `select` নয়। `static/js/story.js` (API থেকে এনে আঁকা, control, heatmap এর লেখার রঙ)।
+- Data Story: `.story-chart` (উচ্চতা 360px), `.story-chart-tall` (480px), `.story-chart-wide` (ন্যূনতম প্রস্থ 560px, heatmap), `.story-placeholder` (`--muted`), `.story-text` (টিমের Markdown: অনুচ্ছেদের ফাঁক, তালিকার বিন্দু, শিরোনামের মাপ body র মাপে)। `.story-controls`: chart এর control এর label আর `<select>`; select দেখতে `.form-fields` এর input এর মতো (উচ্চতা ≥ 44px, base-100, border base-300, `--radius-field`), daisyUI `select` নয়। `static/js/story.js` (API থেকে এনে আঁকা, control, heatmap এর লেখার রঙ)।
