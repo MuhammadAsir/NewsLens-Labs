@@ -1,4 +1,4 @@
-// UI check for step 10 (Home -> newspaper -> flip) with Playwright. Not a unit test: it drives a running site.
+// UI check with Playwright: step 10 (Home -> newspaper -> flip) and step 13 (Data Story). Not a unit test: it drives a running site.
 //
 // How to run (Playwright is NOT in frontend/package.json on purpose):
 //   1. Install Playwright in any folder outside the repo, for example:
@@ -12,7 +12,8 @@
 //   3. From the repo root:
 //        set PLAYWRIGHT_DIR=C:\tools\pw
 //        node scripts/ui_check.mjs --base http://127.0.0.1:8000 --user demo_user --password <pw>
-//      Options: --out <folder for screenshots> (default: <temp>/newslens-ui-check), --browsers chromium,firefox
+//      Options: --out <folder for screenshots> (default: <temp>/newslens-ui-check), --browsers chromium,firefox,
+//               --pages home,result,story (default: all three; story needs no login)
 // It prints OK/FAIL per check and exits with 1 if anything failed. It creates a few predictions for the user.
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
@@ -22,7 +23,8 @@ import { join } from "node:path";
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
 const BASE = arg("base", "http://127.0.0.1:8000"), USER = arg("user", "demo_user"), PASSWORD = arg("password");
 const OUT = arg("out", join(tmpdir(), "newslens-ui-check")), BROWSERS = arg("browsers", "chromium,firefox").split(",");
-if (!process.env.PLAYWRIGHT_DIR || !PASSWORD) {
+const PAGES = arg("pages", "home,result,story").split(",");
+if (!process.env.PLAYWRIGHT_DIR || (!PASSWORD && PAGES.some((p) => p !== "story"))) {
   console.error("Set PLAYWRIGHT_DIR and pass --password (see the comment at the top of this file).");
   process.exit(2);
 }
@@ -198,10 +200,98 @@ async function resultChecks(browser, name) {
   await nojs.close();
 }
 
+async function storyChecks(browser, name) {
+  const chartsDrawn = (page) => page.waitForFunction(
+    () => [...document.querySelectorAll("[data-chart]")].every((el) => el.querySelector(".main-svg")), null, { timeout: 30000 });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto(`${BASE}/story/`);
+  await chartsDrawn(page);
+  const boxes = await page.evaluate(() => [...document.querySelectorAll("[data-chart]")].map((el) => !el.querySelector(".story-chart-fallback")));
+  check(boxes.length === 6 && boxes.every(Boolean), `${name}: Data Story draws 6 charts`);
+  check(await page.evaluate(() => [...document.querySelectorAll("[data-apply]")].every((b) => b.hidden)), `${name}: with JS the Apply buttons are hidden`);
+
+  for (const w of WIDTHS) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.waitForTimeout(500);  // Plotly resizes on the window resize event
+    const inside = await page.evaluate(() => [...document.querySelectorAll("[data-chart]")].every((el) => {
+      const frame = el.parentElement.classList.contains("overflow-x-auto") ? el.parentElement : el.querySelector(".main-svg");
+      const chart = frame.getBoundingClientRect(), card = el.closest("section").getBoundingClientRect();  // the heatmap may scroll inside its frame
+      return chart.left >= card.left - 1 && chart.right <= card.right + 1;
+    }));
+    check(await noSideScroll(page) && inside, `${name} ${w}px: Data Story has no horizontal scroll and every chart fits its card`);
+    await page.screenshot({ path: join(OUT, `${name}_story_${w}.png`), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(500);
+
+  const cells = await page.evaluate(() => [...document.querySelectorAll('[data-chart="confusion-matrix"] .annotation-text')]
+    .map((t) => [parseFloat(t.textContent), getComputedStyle(t).fill]));
+  const white = "rgb(255, 255, 255)", ink = "rgb(27, 31, 42)";
+  check(cells.length === 49 && cells.every(([pct, fill]) => fill === (pct >= 61 ? white : ink)),
+    `${name}: heatmap text is white on dark cells (>= 61%) and ink on light ones (${cells.filter(([, f]) => f === white).length} white)`);
+
+  const lengths = (query) => page.waitForResponse((r) => r.url().includes("/api/story/article-length-bins/") && r.url().includes(query));
+  await Promise.all([lengths("category=Sports"), page.selectOption("#lengths-category", "Sports")]);
+  await Promise.all([lengths("bin=100"), page.selectOption("#lengths-bin", "100")]);
+  await page.waitForTimeout(300);
+  const after = await page.evaluate(() => ({
+    rows: document.querySelectorAll("[data-length-rows] tr[data-bin]").length,
+    url: location.search + location.hash,
+    bar: getComputedStyle(document.querySelector('[data-chart="article-length-bins"] .point path')).fill,
+    sports: getComputedStyle(document.documentElement).getPropertyValue("--cat-sports").trim(),
+  }));
+  const hex = (rgb) => "#" + rgb.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("").toUpperCase();
+  check(after.rows === 15 && after.url.includes("lengths_category=Sports") && after.url.includes("lengths_bin=100") && after.url.endsWith("#article-lengths"),
+    `${name}: length controls redraw the table and update the URL (${after.rows} rows, ${after.url})`);
+  check(hex(after.bar) === after.sports.toUpperCase(), `${name}: one category draws the bars in its colour (${hex(after.bar)})`);
+
+  await Promise.all([page.waitForResponse((r) => r.url().includes("/api/story/top-words/?category=Crime")), page.selectOption("#words-category", "Crime")]);
+  await page.waitForTimeout(300);
+  const api = await page.evaluate(() => fetch("/api/story/top-words/?category=Crime").then((r) => r.json()));
+  const first = await page.textContent("[data-word-rows] tr td");
+  check(first === api.words[0].word, `${name}: top words follow the category (${first})`);
+
+  await page.reload();
+  await chartsDrawn(page);
+  const kept = await page.evaluate(() => [document.querySelector("#lengths-category").value, document.querySelector("#lengths-bin").value,
+    document.querySelector("#words-category").value, document.querySelectorAll("[data-length-rows] tr[data-bin]").length]);
+  check(kept.join() === "Sports,100,Crime,15", `${name}: a reload keeps the choices from the URL (${kept})`);
+  check(errors.length === 0, `${name}: no script errors on the Data Story (${errors.join(" | ")})`);
+  await ctx.close();
+
+  const blocked = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const b = await blocked.newPage();
+  await b.route("**/plotly.min.js", (route) => route.abort());
+  await b.goto(`${BASE}/story/`);
+  await b.waitForTimeout(1500);
+  const fallbacks = await b.evaluate(() => [...document.querySelectorAll(".story-chart-fallback")].filter((p) => p.offsetParent).length);
+  check(fallbacks === 6, `${name}: without Plotly each chart box says it could not load (${fallbacks})`);
+  await blocked.close();
+
+  const nojs = await browser.newContext({ viewport: { width: 360, height: 800 }, javaScriptEnabled: false });
+  const n = await nojs.newPage();
+  await n.goto(`${BASE}/story/`);
+  await n.selectOption("#lengths-bin", "100");
+  await Promise.all([n.waitForURL(/lengths_bin=100/), n.click('[data-story-form="article-length-bins"] [data-apply]')]);
+  const plain = await n.evaluate(() => ({
+    rows: document.querySelectorAll("[data-length-rows] tr[data-bin]").length, hash: location.hash,
+    scroll: document.documentElement.scrollWidth <= window.innerWidth,
+  }));
+  check(plain.rows === 15 && plain.hash === "#article-lengths" && plain.scroll,
+    `${name} 360px: without JS, Apply reloads the table at #article-lengths (${plain.rows} rows)`);
+  await n.screenshot({ path: join(OUT, `${name}_story_nojs_360.png`), fullPage: true });
+  await nojs.close();
+}
+
 for (const name of BROWSERS) {
   const browser = await playwright[name].launch();
-  await homeChecks(browser, name);
-  await resultChecks(browser, name);
+  if (PAGES.includes("home")) await homeChecks(browser, name);
+  if (PAGES.includes("result")) await resultChecks(browser, name);
+  if (PAGES.includes("story")) await storyChecks(browser, name);
   await browser.close();
 }
 console.log(`\nscreenshots: ${OUT}\nfailures: ${failures}`);

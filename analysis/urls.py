@@ -13,7 +13,7 @@ API_VIEWS = {
     "model-comparison": views.ModelComparison,
 }
 
-urlpatterns = [
+urlpatterns = [path("story/", views.story_page, name="story")] + [
     path(f"api/story/{chart}/", view.as_view(), name=f"story_api_{chart.replace('-', '_')}")
     for chart, view in API_VIEWS.items()
 ]

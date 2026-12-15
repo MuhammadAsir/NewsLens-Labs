@@ -1,13 +1,16 @@
-"""Data Story API (step 12): one read-only GET endpoint per chart. Plain data, no colours."""
+"""Data Story: the API (step 12, one read-only GET endpoint per chart) and the /story/ page (step 13)."""
 import logging
 
+from django.shortcuts import render
 from rest_framework import status
 from rest_framework.exceptions import APIException
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import story
+from predictor.constants import CATEGORIES
+
+from . import story, team_text
 
 logger = logging.getLogger("analysis")
 
@@ -79,3 +82,65 @@ class CategoryScores(StoryApiView):
 
 class ModelComparison(StoryApiView):
     load = story.model_comparison
+
+
+# --- The /story/ page (step 13) ------------------------------------------------------------
+
+# The page has two forms that both choose a category, so its query names differ from the API's.
+LENGTH_QUERY = {"bin": "lengths_bin", "max": "lengths_max", "category": "lengths_category", "split": "lengths_split"}
+LENGTH_MAX_CHOICES = [1000, 1500, 2000, 3000]
+
+
+def _length_choice(request):
+    """(params, unknown) from ?lengths_*=. An unknown value means the defaults, with a notice."""
+    query = {name: request.GET.get(page_name, "") for name, page_name in LENGTH_QUERY.items()}
+    try:
+        return story.length_params(query), False
+    except story.InvalidQuery:
+        return dict(story.LENGTH_DEFAULTS), True
+
+
+def _words_choice(request):
+    category = request.GET.get("words_category", "") or CATEGORIES[0]
+    try:
+        return story.top_words_params({"category": category}), False
+    except story.InvalidQuery:
+        return story.top_words_params({"category": CATEGORIES[0]}), True
+
+
+def story_page(request):
+    length_params, length_unknown = _length_choice(request)
+    word_params, word_unknown = _words_choice(request)
+    try:  # read in page order, so the first broken file is the one logged
+        splits = story.split_counts()["splits"]
+        counts = story.category_counts()
+        matrix = story.confusion_matrix()
+        context = {
+            "splits": splits,
+            "balance_rows": [  # one table row per category: (count, percent) for each split
+                {"category": c, "cells": [(row["counts"][i], row["percent"][i]) for row in counts["rows"]]}
+                for i, c in enumerate(counts["categories"])
+            ],
+            "lengths": story.article_length_bins(**length_params),
+            "words": story.top_words(**word_params),
+            "matrix_rows": [
+                {"category": c, "cells": list(zip(matrix["counts"][i], matrix["row_percent"][i]))}
+                for i, c in enumerate(matrix["categories"])
+            ],
+            "scores": story.category_scores()["categories"],
+            "comparison": story.model_comparison(),
+        }
+    except story.DataSourceError as exc:
+        logger.error("Data Story file problem: %s", exc)
+        return render(request, "analysis/story.html", {"unavailable": True}, status=503)
+
+    context.update({
+        "categories": CATEGORIES,
+        "split_names": story.SPLITS,
+        "bin_choices": story.LENGTH_BINS,
+        "max_choices": sorted(set(LENGTH_MAX_CHOICES) | {length_params["max"]}),  # a valid max from the URL stays visible
+        "length_unknown": length_unknown,
+        "word_unknown": word_unknown,
+        "texts": {chart.replace("-", "_"): team_text.section_text(chart) for chart in team_text.CHARTS},
+    })
+    return render(request, "analysis/story.html", context)

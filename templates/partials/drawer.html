@@ -25,8 +25,7 @@
         </a>
       </li>
       <li>
-        {# পরের ধাপে {% url 'story' %} এ বদলাবে #}
-        <a href="/story/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Data Story"
+        <a href="{% url 'story' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Data Story"
            {% if current == "story" %}aria-current="page"{% endif %}>
           <i class="bi bi-bar-chart-line" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Data Story</span>
         </a>
