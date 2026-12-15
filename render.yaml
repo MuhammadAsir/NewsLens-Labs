@@ -4,6 +4,7 @@
 databases:
   - name: newslens-db
     plan: free
+    region: singapore   # same region as the web service, close to Bangladesh
     databaseName: newslens
     user: newslens
 
@@ -12,6 +13,7 @@ services:
     name: newslens
     runtime: python
     plan: free
+    region: singapore
     buildCommand: ./build.sh
     # One worker: the LSTM is loaded once per worker and the free instance has 512 MB.
     startCommand: gunicorn newslens_site.wsgi:application --workers 1 --threads 2 --worker-class gthread --timeout 120
