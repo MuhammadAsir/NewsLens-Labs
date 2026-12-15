@@ -23,7 +23,12 @@ Backend আর design দুটোতেই এই নাম ব্যবহা�
 | Template: newspaper | `templates/partials/newspaper.html` |
 | CSS source | `frontend/src/app.css` |
 | CSS output (commit থাকবে) | `static/css/app.built.css` |
-| JS | `static/js/drawer.js`, `home.js`, `flip.js`, `plotly_theme.js` |
+| URL name: Data Story | `story` (/story/) |
+| Data Story ডেটা | `analysis.story` (প্রতি chart এ একটা function), ত্রুটি `analysis.story.DataSourceError` |
+| Data Story API | `/api/story/<chart>/`, URL name `story_api_<chart>` (`<chart>` এ `-` এর বদলে `_`) |
+| Data Story লেখা | `analysis/story_text/<chart>.md`, কমান্ড `story_text_status` |
+| Template: Data Story | `templates/analysis/story.html` |
+| JS | `static/js/drawer.js`, `home.js`, `flip.js`, `plotly_theme.js`, `story.js` |
 | Design doc | `docs/DESIGN.md` |
 
 **বাদ গেছে:** আলাদা `tokens.css` (নিচে "Token এর একমাত্র উৎস" দেখো), `predict_text()`, `ValidatedArticleForm`।
@@ -157,6 +162,81 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 
 ---
 
+## ধাপ ১২–১৩: Data Story (grill, ২০২৬-১২-১৫)
+
+### ডেটা
+- উৎস শুধু এই ফাইলগুলো:
+  - `ml_artifacts/data_story/split_counts.csv`, `category_counts.csv`, `article_lengths.csv`, `top_words_by_category.csv`।
+  - `ml_artifacts/metrics/confusion_matrix.csv`, `classification_report.json`, `model_comparison.csv`, `fresh_metrics.json` (শুধু `n_articles`)।
+  - `ml_artifacts/model/model_config.json` (শুধু `max_len`)।
+- **নয়:** `error_examples.csv` (dataset এর খবরের লেখা), `fresh_predictions.csv`, `top_words_overall.csv`।
+- `analysis/story.py` এ পড়া হয়: csv `encoding="utf-8-sig"` (BOM), json; `lru_cache`; কোনো DB table নয়।
+- লোডের সময় যাচাই: কলামের নাম, আর category নাম `predictor.constants.CATEGORIES` এর সঙ্গে মেলে কিনা। না মিললে `DataSourceError`, API তে 503 (`api_errors.py` এর আকারে), log এ ফাইলের নাম। ব্যবহারকারী ফাইলের path দেখে না।
+- % মান সার্ভারে এক দশমিকে গোল হয়; JS নিজে হিসাব করে না।
+- LSTM আর LR এর সারি চেনা যায় নামের 'LSTM' আর 'Logistic' দিয়ে (seed_model_version এর মতো)।
+
+### API (শুধু GET, `AllowAny`, সাদা ডেটা, রঙ নেই)
+| `<chart>` | Query | অবৈধ হলে |
+|---|---|---|
+| `split-counts` | নেই | |
+| `category-counts` | নেই | |
+| `article-length-bins` | `bin` ∈ {25, 50, 100} (ডিফল্ট 50); `max` 500–3000 আর `bin` এর গুণিতক (ডিফল্ট 1500); `category` (ফাঁকা = সব); `split` (ফাঁকা = সব) | 400 |
+| `top-words` | `category` বাধ্যতামূলক; `limit` 1–30 (ডিফল্ট 15) | 400 |
+| `confusion-matrix` | নেই | |
+| `category-scores` | নেই | |
+| `model-comparison` | নেই | |
+
+### পাতা `/story/` (সবার জন্য, এই ক্রমে)
+১. **Dataset এর আকার:** split অনুযায়ী original আর cleaned। Table, chart হিসেবে গোনা নয়।
+২. **Category ভারসাম্য:**
+   - x অক্ষে split, প্রতিটা bar ১০০% পর্যন্ত, ভেতরে ৭ category র ভাগ category র রঙে।
+   - y অক্ষ 0–100%। আসল সংখ্যা hover আর table এ।
+৩. **Article এর দৈর্ঘ্য (interactive):**
+   - `word_count` (model এর tokenizer এ গোনা) এর histogram।
+   - Control: category, split, bin, max (1000/1500/2000/3000)।
+   - `max_len` এ ড্যাশ দাগ, লেবেল "The model reads the first 300 words"।
+   - "N% of these articles are longer than 300 words" সার্ভার থেকে।
+   - `max` এর বেশি লম্বা article bar এ নয়: নিচে "N articles with 1,500 or more words are not shown", আর table এ আলাদা সারি।
+   - রঙ: সব category হলে `--color-primary`, একটা হলে তার রঙ।
+৪. **প্রধান শব্দ (interactive):**
+   - Category select, ১৫টা শব্দ, আড়াআড়ি bar (বেশিটা ওপরে), category র রঙ, x অক্ষ 0 থেকে।
+   - বর্ণনা: "Training articles only. Common words were removed."
+৫. **Confusion matrix:**
+   - প্রতিটা সারির % (আসল category র কত % কী হিসেবে predict হয়েছে)।
+   - ঘরের রঙ `--color-base-100` থেকে `--color-primary`, sRGB তে linear।
+   - প্রতিটা ঘরে % লেখা। লেখার রঙ ঘর অনুযায়ী: সাদা আর ink এর মধ্যে যার contrast বেশি। আসল সংখ্যা hover আর table এ।
+৬. **Category অনুযায়ী precision/recall/F1:**
+   - Dot plot: y অক্ষে category, তিন metric তিন চিহ্নে (বৃত্ত, বর্গ, হীরা), সব ink।
+   - x অক্ষ নির্দিষ্ট 0.5 থেকে 1.0, অক্ষে লেখা "Score (axis starts at 0.5)"।
+৭. **LSTM বনাম LR:**
+   - Test আর fresh accuracy, grouped bar, y অক্ষ 0 থেকে।
+   - LSTM আগে, `--color-primary`; LR `--muted` (সাদার বিপরীতে 5.86)।
+   - Fresh এর পাশে n (`fresh_metrics.json` এর `n_articles`)।
+
+### Chart এর নিয়ম
+- **প্রতিটা অংশ একটা card:** h2, এক লাইনের বর্ণনা `--muted`, control (থাকলে), chart, `<details>` "Show the numbers" (সার্ভার-render করা table), তারপর টিমের ব্যাখ্যা।
+- **উচ্চতা:** chart 360px। Heatmap আর আড়াআড়ি bar 480px। প্রস্থ card এর পুরোটা। সব chart 360px প্রস্থে পরীক্ষা হবে।
+- **Plotly:** `displayModeBar: false`, `dragmode: false`, hover tooltip থাকে, `responsive: true`। রঙ আর font শুধু `plotly_theme.js` থেকে।
+- **Accessibility:** chart এর `<div>` এ `role="img"` আর ছোট `aria-label`। JS বা Plotly ছাড়াও table কাজ করে।
+- **Plotly CDN:** `plotly.js-dist-min@4.3.1` (jsDelivr)।
+  - `integrity="sha384-2dY9TdhIWbG8s33TJPPNN2Yo8Bn2ix8Ju4MmH3wjMYGsISIpKhitUz5QB1NO15i4"` আর `crossorigin="anonymous"`। Hash ফাইল নামিয়ে openssl দিয়ে হিসাব করা।
+  - শুধু `/story/` এ load হয়।
+  - না এলে chart এর জায়গায় লেখা "The chart could not load. The numbers are below."।
+- **Interactive (৩, ৪):**
+  - control একটা `<form method="get">` এ।
+  - JS থাকলে মান বদলালে API থেকে এনে chart আর table নতুন করে আঁকে, reload নয়; URL `history.replaceState` এ বদলায়।
+  - JS ছাড়া "Apply" বোতাম, anchor `#article-lengths` / `#top-words`।
+  - পাতার URL এ অবৈধ মান থাকলে সেই chart ডিফল্টে ফেরে, সঙ্গে বার্তা "Unknown value, showing the default."। শুধু API 400 দেয়।
+- **টিমের লেখা:**
+  - ফাইল `analysis/story_text/<chart>.md`, Python-Markdown এ দেখানো।
+  - Raw HTML বন্ধ: HTML লেখা সাধারণ লেখা হিসেবে আসে।
+  - বাংলা আর English দুটোই চলে।
+  - Placeholder "Explanation to be written by the team." `--muted` রঙে, ইটালিক নয়।
+  - `python manage.py story_text_status` দেখায় কোন ফাইলে এখনো placeholder।
+- **নিজের লেখা:** শুধু শিরোনাম, অক্ষের নাম, বর্ণনার লাইন আর ফাইল থেকে হিসাব করা সংখ্যা, English এ। কোনো ব্যাখ্যা বা মতামত নয়।
+
+---
+
 ## daisyUI থেকে নেওয়া
 - Theme ব্যবস্থা: `@plugin "daisyui/theme"` (`newslens`, শুধু light), `data-theme="newslens"`।
 - Drawer: `drawer`, `lg:drawer-open`, `drawer-toggle`, `drawer-content`, `drawer-side`, `drawer-overlay`, `drawer-button`; icon-rail variant `is-drawer-close:` / `is-drawer-open:`।
@@ -179,3 +259,4 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - `.menu-title` (drawer এর group নাম) `--muted` রঙে, কারণ daisyUI এর 40% ink সাদার উপর contrast ~2.5 দিত। `.link` `--color-info` রঙে (§৩: link)।
 - Rail এর মাপ: খোলা 264px, বন্ধ 72px (`is-drawer-open:w-[264px]`, `is-drawer-close:w-[72px]`)।
 - JS: `static/js/drawer.js` (collapse অবস্থা `localStorage` এ, Esc এ বন্ধ), `static/js/plotly_theme.js` (CSS variable থেকে রঙ)।
+- Data Story: `.story-chart` (উচ্চতা 360px), `.story-chart-tall` (480px), `.story-placeholder` (`--muted`)। `static/js/story.js` (API থেকে এনে আঁকা, control, heatmap এর লেখার রঙ)।
