@@ -260,4 +260,4 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - `.menu-title` (drawer এর group নাম) `--muted` রঙে, কারণ daisyUI এর 40% ink সাদার উপর contrast ~2.5 দিত। `.link` `--color-info` রঙে (§৩: link)।
 - Rail এর মাপ: খোলা 264px, বন্ধ 72px (`is-drawer-open:w-[264px]`, `is-drawer-close:w-[72px]`)।
 - JS: `static/js/drawer.js` (collapse অবস্থা `localStorage` এ, Esc এ বন্ধ), `static/js/plotly_theme.js` (CSS variable থেকে রঙ)।
-- Data Story: `.story-chart` (উচ্চতা 360px), `.story-chart-tall` (480px), `.story-placeholder` (`--muted`), `.story-text` (টিমের Markdown: অনুচ্ছেদের ফাঁক, তালিকার বিন্দু, শিরোনামের মাপ body র মাপে)। `static/js/story.js` (API থেকে এনে আঁকা, control, heatmap এর লেখার রঙ)।
+- Data Story: `.story-chart` (উচ্চতা 360px), `.story-chart-tall` (480px), `.story-placeholder` (`--muted`), `.story-text` (টিমের Markdown: অনুচ্ছেদের ফাঁক, তালিকার বিন্দু, শিরোনামের মাপ body র মাপে)। `.story-controls`: chart এর control এর label আর `<select>`; select দেখতে `.form-fields` এর input এর মতো (উচ্চতা ≥ 44px, base-100, border base-300, `--radius-field`), daisyUI `select` নয়। `static/js/story.js` (API থেকে এনে আঁকা, control, heatmap এর লেখার রঙ)।
