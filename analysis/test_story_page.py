@@ -87,7 +87,7 @@ class StoryPageTests(SimpleTestCase):
         self.assertEqual(html.count('<tr data-bin>'), len(data["bins"]))
         self.assertIn(f'{data["over_max_len_percent"]}% of these articles are longer than {data["max_len"]} words', html)
         self.assertIn(f'{grouped(data["over_max"])} articles with 1,500 or more words are not shown', html)
-        self.assertIn("Words are counted the way the model counts them.", html)
+        self.assertIn("Words are counted the way the model counts them", html)
 
     def test_article_lengths_controls_follow_the_query(self):
         data = story.article_length_bins(bin=100, max=2000, category="Sports", split="test")
