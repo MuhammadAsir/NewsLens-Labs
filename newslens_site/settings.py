@@ -107,6 +107,10 @@ ARTICLE_MIN_WORDS = 20            # Bangla words with at least one Bangla letter
 ARTICLE_MAX_CHARS = 20_000
 PENDING_ARTICLE_TTL_MINUTES = 30  # how long a guest's text waits in the session for login or register
 
+# --- Batch CSV (step 11). A bigger file or more rows is rejected whole, nothing is created. ---
+BATCH_MAX_BYTES = 2 * 1024 * 1024
+BATCH_MAX_ROWS = 200
+
 # --- Language and time ----------------------------------------------------------
 LANGUAGE_CODE = "en"
 TIME_ZONE = "Asia/Dhaka"
