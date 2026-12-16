@@ -8,12 +8,15 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .constants import CATEGORIES
-from .forms import ArticleForm
-from .models import Prediction
-from .services import InvalidArticle, ModelNotReady, PredictionError, save_prediction
+from .batch import run_batch
+from .forms import ArticleForm, BatchUploadForm
+from .models import BatchJob, Prediction
+from .services import (
+    InvalidArticle, ModelNotReady, PredictionError, get_active_model_version, get_predictor, save_prediction,
+)
 
 logger = logging.getLogger("predictor")
 
@@ -147,3 +150,54 @@ def prediction_delete(request, pk):
     logger.info("Prediction %s deleted by user %s", pk, request.user.pk)
     messages.success(request, "The prediction was deleted.")
     return redirect("history")
+
+
+RECENT_JOBS = 10
+BATCH_PAGE_SIZE = 50
+BATCH_TEMPLATE = "predictor/batch.html"
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def batch(request):
+    """Upload a CSV. The whole file is checked first; a wrong file creates nothing."""
+    if request.method == "POST":
+        form = BatchUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            if not _model_is_ready():
+                form.add_error(None, MODEL_ERROR)
+                return render(request, BATCH_TEMPLATE, _batch_context(request, form), status=503)
+            data = form.cleaned_data["file"]
+            job = run_batch(request.user, data["name"], data["texts"])
+            logger.info("Batch job %s: %s rows, %s errors, %s", job.pk, job.total_rows, job.error_rows, job.status)
+            return redirect("batch_detail", pk=job.pk)  # POST-redirect-GET: refresh does not upload again
+    else:
+        form = BatchUploadForm()
+    return render(request, BATCH_TEMPLATE, _batch_context(request, form))
+
+
+def _model_is_ready():
+    """The active LSTM version in the DB and the loaded model files. Checked before any job is created."""
+    try:
+        get_active_model_version("lstm")
+        get_predictor()
+    except ModelNotReady:
+        logger.error("No active LSTM model version. Run: python manage.py seed_model_version")
+        return False
+    except Exception as exc:
+        logger.exception("The predictor could not be loaded (error=%s)", type(exc).__name__)
+        return False
+    return True
+
+
+def _batch_context(request, form):
+    jobs = BatchJob.objects.filter(user=request.user).order_by("-created_at", "-pk")[:RECENT_JOBS]
+    return {"form": form, "jobs": jobs}
+
+
+@login_required
+def batch_detail(request, pk):
+    # user=request.user: someone else's job gives 404, the same as one that does not exist.
+    job = get_object_or_404(BatchJob, pk=pk, user=request.user)
+    page = Paginator(job.results.order_by("row_number"), BATCH_PAGE_SIZE).get_page(request.GET.get("page"))
+    return render(request, "predictor/batch_detail.html", {"job": job, "page": page})

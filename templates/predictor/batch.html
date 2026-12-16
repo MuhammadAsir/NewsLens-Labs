@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Batch CSV - Bangla NewsLens{% endblock %}
+{% block content %}
+  <h1>Batch CSV</h1>
+  <p class="text-muted mt-1">Classify many articles at once from a CSV file</p>
+
+  <div class="card card-shadow mt-6 max-w-xl border border-base-300 bg-base-100">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" class="form-fields">
+        {% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button type="submit" class="btn btn-primary mt-2">Classify file</button>
+      </form>
+    </div>
+  </div>
+
+  <h2 class="mt-10">Recent jobs</h2>
+  {% if jobs %}
+    <div class="card card-shadow mt-4 border border-base-300 bg-base-100">
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead class="bg-base-200">
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Date</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-right">Rows</th>
+              <th scope="col" class="text-right">Errors</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+              <tr>
+                <td class="whitespace-nowrap"><a class="link" href="{% url 'batch_detail' job.pk %}">{{ job.filename|truncatechars:60 }}</a></td>
+                <td class="whitespace-nowrap tabular-nums">{{ job.created_at|date:"j M Y, H:i" }}</td>
+                <td>{% include "partials/batch_status.html" %}</td>
+                <td class="text-right tabular-nums">{{ job.total_rows }}</td>
+                <td class="text-right tabular-nums">{{ job.error_rows }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <p class="mt-4">You have not uploaded a file yet.</p>
+  {% endif %}
+{% endblock %}

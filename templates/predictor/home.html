@@ -33,10 +33,9 @@
     <nav aria-label="Input type" class="tabs tabs-box">
       <a href="{% url 'home' %}" class="tab tab-active" aria-current="page">Article</a>
       {% if user.is_authenticated %}
-        {# পরের ধাপে {% url 'batch' %} এ বদলাবে #}
-        <a href="/predict/batch/" class="tab">CSV batch</a>
+        <a href="{% url 'batch' %}" class="tab">CSV batch</a>
       {% else %}
-        <a href="{% url 'login' %}?next=/predict/batch/" class="tab">CSV batch</a>
+        <a href="{% url 'login' %}?next={% url 'batch' %}" class="tab">CSV batch</a>
       {% endif %}
     </nav>
     <p class="pill text-muted">

@@ -41,8 +41,7 @@
       {% if user.is_authenticated %}
         <li class="menu-title is-drawer-close:hidden">Predict</li>
         <li>
-          {# পরের ধাপে {% url 'batch' %} এ বদলাবে #}
-          <a href="/predict/batch/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Batch CSV"
+          <a href="{% url 'batch' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Batch CSV"
              {% if current == "batch" %}aria-current="page"{% endif %}>
             <i class="bi bi-filetype-csv" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Batch CSV</span>
           </a>

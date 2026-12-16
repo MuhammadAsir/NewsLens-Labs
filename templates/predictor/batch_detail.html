@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ job.filename }} - Batch CSV - Bangla NewsLens{% endblock %}
+{% block content %}
+  <p><a class="link" href="{% url 'batch' %}">Batch CSV</a></p>
+  <div class="mt-2 flex flex-wrap items-center gap-3">
+    <h1 class="break-all">{{ job.filename }}</h1>
+    {% include "partials/batch_status.html" %}
+  </div>
+  <p class="text-muted mt-1 tabular-nums">
+    {{ job.total_rows }} row{{ job.total_rows|pluralize }} · {{ job.done_rows }} classified · {{ job.error_rows }} with an error · {{ job.created_at|date:"j M Y, H:i" }}
+  </p>
+
+  {% if job.status == "failed" and job.error_message %}
+    <div role="alert" class="alert alert-error message mt-6"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{{ job.error_message }}</span></div>
+  {% endif %}
+
+  {% if page.object_list %}
+    <div class="card card-shadow mt-6 border border-base-300 bg-base-100">
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead class="bg-base-200">
+            <tr>
+              <th scope="col" class="text-right">Row</th>
+              <th scope="col">Text</th>
+              <th scope="col">Category</th>
+              <th scope="col" class="text-right">Confidence</th>
+              <th scope="col">Error</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for result in page.object_list %}
+              <tr>
+                <td class="text-right tabular-nums">{{ result.row_number }}</td>
+                <td class="min-w-64" lang="bn">{{ result.text_preview }}</td>
+                <td class="whitespace-nowrap">{% if result.category %}<span class="cat-dot" data-cat="{{ result.category_key }}" aria-hidden="true"></span> {{ result.category }}{% endif %}</td>
+                <td class="text-right tabular-nums">{% if result.confidence_percent is not None %}{{ result.confidence_percent }}%{% endif %}</td>
+                <td class="min-w-48">{% if result.error %}<span class="text-error">⚠ {{ result.error }}</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if page.has_other_pages %}
+      <nav aria-label="Pages" class="mt-6 flex items-center gap-4">
+        {% if page.has_previous %}
+          <a class="btn border-base-300 bg-base-100" href="?page={{ page.previous_page_number }}">Previous</a>
+        {% endif %}
+        <span class="text-muted tabular-nums">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}
+          <a class="btn border-base-300 bg-base-100" href="?page={{ page.next_page_number }}">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p class="mt-6">No rows were saved for this file.</p>
+    <a href="{% url 'batch' %}" class="btn btn-primary mt-4">Upload another file</a>
+  {% endif %}
+{% endblock %}

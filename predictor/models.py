@@ -123,3 +123,12 @@ class BatchResult(models.Model):
 
     def __str__(self):
         return f"{self.job_id} row {self.row_number}: {self.category or 'error'}"
+
+    @property
+    def category_key(self):
+        """The same data-cat value as Prediction.category_key ("" for an error row)."""
+        return self.category.split()[0].lower() if self.category else ""
+
+    @property
+    def confidence_percent(self):
+        return None if self.confidence is None else round(self.confidence * 100, 1)
