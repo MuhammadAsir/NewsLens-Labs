@@ -3,6 +3,7 @@
 One bad row never stops the others. Any other error marks the job failed. The job always ends
 done or failed (try/finally), never stuck in running.
 """
+import csv
 import logging
 
 from django.core.exceptions import ValidationError
@@ -76,3 +77,22 @@ def run_batch(user, filename, texts):
         job.finished_at = timezone.now()
         job.save(update_fields=["status", "done_rows", "error_rows", "error_message", "finished_at"])
     return job
+
+
+# A spreadsheet runs a cell that starts with one of these as a formula (CSV injection).
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+DOWNLOAD_COLUMNS = ["row_number", "text_preview", "category", "confidence", "error"]
+
+
+def safe_cell(value):
+    """The cell as text; a leading ' makes Excel or Sheets show it as text instead of running it."""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(FORMULA_START) else text
+
+
+def write_results_csv(job, out):
+    """Write the job's results to out (a file or an HttpResponse) with csv.writer, every cell made safe."""
+    writer = csv.writer(out)
+    writer.writerow(DOWNLOAD_COLUMNS)
+    for row in job.results.order_by("row_number").values_list(*DOWNLOAD_COLUMNS):
+        writer.writerow([safe_cell(value) for value in row])

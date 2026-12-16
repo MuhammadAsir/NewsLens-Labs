@@ -5,13 +5,14 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .constants import CATEGORIES
-from .batch import run_batch
+from .batch import run_batch, write_results_csv
 from .forms import ArticleForm, BatchUploadForm
 from .models import BatchJob, Prediction
 from .services import (
@@ -201,3 +202,15 @@ def batch_detail(request, pk):
     job = get_object_or_404(BatchJob, pk=pk, user=request.user)
     page = Paginator(job.results.order_by("row_number"), BATCH_PAGE_SIZE).get_page(request.GET.get("page"))
     return render(request, "predictor/batch_detail.html", {"job": job, "page": page})
+
+
+@login_required
+def batch_download(request, pk):
+    """The results as a CSV file. A failed job gives the rows saved before the problem."""
+    job = get_object_or_404(BatchJob, pk=pk, user=request.user)
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    # A fixed name: the user's own file name never goes into a header.
+    response["Content-Disposition"] = f'attachment; filename="batch-{job.pk}-results.csv"'
+    response.write("\ufeff")  # BOM, so Excel shows Bangla correctly (utf-8-sig)
+    write_results_csv(job, response)
+    return response

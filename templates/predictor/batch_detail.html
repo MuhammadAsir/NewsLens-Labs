@@ -10,6 +10,10 @@
     {{ job.total_rows }} row{{ job.total_rows|pluralize }} · {{ job.done_rows }} classified · {{ job.error_rows }} with an error · {{ job.created_at|date:"j M Y, H:i" }}
   </p>
 
+  {% if page.object_list %}
+    <a class="btn mt-4 border-base-300 bg-base-100" href="{% url 'batch_download' job.pk %}"><i class="bi bi-download" aria-hidden="true"></i> Download CSV</a>
+  {% endif %}
+
   {% if job.status == "failed" and job.error_message %}
     <div role="alert" class="alert alert-error message mt-6"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{{ job.error_message }}</span></div>
   {% endif %}
