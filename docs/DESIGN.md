@@ -18,6 +18,10 @@ Backend আর design দুটোতেই এই নাম ব্যবহা�
 | URL name: Result | `prediction_detail` (/predict/<int:pk>/) |
 | URL name: History | `history` (/predict/history/) |
 | URL name: Delete | `prediction_delete` (/predict/<int:pk>/delete/, শুধু POST) |
+| URL name: Batch | `batch` (/predict/batch/), `batch_detail` (/predict/batch/<int:pk>/), `batch_download` (/predict/batch/<int:pk>/download/) |
+| Batch form | `predictor.forms.BatchUploadForm` (field: `file`) |
+| Batch চালানো | `predictor.batch.run_batch(user, filename, texts)` |
+| Template: Batch | `templates/predictor/batch.html`, `templates/predictor/batch_detail.html` |
 | Session key | `pending_article` (আর `pending_article_at`, `pending_article_tried`) |
 | Template: layout | `templates/base.html`, `templates/partials/drawer.html` |
 | Template: newspaper | `templates/partials/newspaper.html` |
@@ -159,6 +163,46 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - UI যাচাই: `scripts/ui_check.mjs` (Playwright, package.json এ নয়)।
 - Guest নোট (unslop, ২০২৬-১২-১২): "You can type without an account. Pressing Classify asks you to log in, and your text is kept." (phone এ Enter নতুন লাইন, তাই "Enter" নয়)।
 - Flip এর পর পেছনের পাতা সামনের সমান লম্বা (একই কাগজ); লুকানো পিঠ 500ms পরে `visibility: hidden` (Firefox এ উল্টো লেখা দেখা যেত)। লম্বা শব্দ: `.article-columns` আর `.headline` এ `overflow-wrap: anywhere`।
+
+---
+
+## ধাপ ১১: Batch CSV (grill, ২০২৬-১২-১৫)
+
+শুধু login করা ব্যবহারকারী। সব বার্তা English (ধাপ ৮ এর সিদ্ধান্ত)। কাজ request এর ভেতরেই চলে, background job নয়।
+
+### সীমা আর যাচাই (এই ক্রমে; কোনোটা ব্যর্থ হলে কিছু তৈরি হয় না, form আবার দেখায়, status 200)
+- সীমা settings এ: `BATCH_MAX_BYTES` (2 MB), `BATCH_MAX_ROWS` (200)।
+- আকার `file.size` দিয়ে, পড়ার আগে; তারপর `read(BATCH_MAX_BYTES + 1)` দিয়ে আবার।
+- এক্সটেনশন `.csv` (ছোট হাতে বদলে দেখা)। Content-type দিয়ে কিছু ঠিক হয় না, শুধু `<input accept=".csv">`।
+- নাম: basename, নিয়ন্ত্রণ অক্ষর বাদ, ≤ 255; বাদ দেওয়ার পর খালি বা শুধু `.csv` হলে প্রত্যাখ্যান।
+- `utf-8-sig` এ decode, NUL বাইট নয়, কমা দিয়ে ভাগ।
+- Header trim করে ছোট হাতে: ঠিক একটা `text` কলাম (দুটো হলে প্রত্যাখ্যান); বাকি কলাম উপেক্ষা।
+- ডেটা সারি ০ টা হলে খালি, `BATCH_MAX_ROWS` এর বেশি হলে পুরো ফাইল প্রত্যাখ্যান (আংশিক নয়)। পুরো ফাঁকা লাইন গোনা হয় না।
+- ফাইল ঠিক হলে model প্রস্তুত কিনা (`get_active_model_version("lstm")` আর `get_predictor()`); না হলে Home এর মতো `MODEL_ERROR`, status 503, কোনো job নয়।
+
+### চালানো (`predictor.batch.run_batch`)
+- BatchJob (running, total_rows) → প্রতি সারি `validate_article_text` তারপর `classify(text, model="lstm")`।
+- `ValidationError`, `InvalidArticle`, `PredictionError` = শুধু ওই সারির error (বার্তা যেমন আছে), বাকি সারি চলে।
+- অন্য যেকোনো ব্যতিক্রম = job `failed`, `error_message` ছোট আর নিরাপদ, `logger.exception` লেখা ছাড়া। এ পর্যন্ত সংরক্ষিত ফল থাকে।
+- BatchResult ৫০ টা করে `bulk_create`। `row_number` = ডেটা সারির ক্রম, ১ থেকে।
+- `text_preview`: trim, ফাঁকা অক্ষর (নতুন লাইন সহ) এক space এ, ≤ 120 অক্ষর, কাটা হলে শেষে "…"।
+- try/finally: job কখনো running এ থেকে যায় না।
+- Prediction (History) এ batch এর ফল যায় না; BatchJob model version রাখে না।
+
+### পাতা
+- `/predict/batch/`: h1 "Batch CSV", নিচে এক লাইন `--muted`। Card এ form (`.form-fields`, `templates/partials/form_fields.html`): সাধারণ `<input type="file" accept=".csv">`, daisyUI `file-input` নয়; help text এক লাইন "CSV · UTF-8 · a text column · up to N rows · up to N MB" (সংখ্যা settings থেকে); primary বোতাম "Classify file"। নিচে "Recent jobs" table (নিজের শেষ ১০ টা: ফাইল, তারিখ, status, সারি, error, link); না থাকলে Empty state এর বাক্য।
+- সফল POST এর পর redirect `batch_detail` এ (POST-redirect-GET)।
+- `/predict/batch/<id>/`: h1 = ফাইলের নাম, status `badge` (done = `badge-success`, failed = `badge-error`, running = `badge-warning`), এক লাইন সারাংশ (মোট, ঠিক, error), failed এ `error_message` `alert-error` এ। ফল table: Row, Text (`lang="bn"`), Category (`.cat-dot` সহ), Confidence (% ডানে), Error; ৫০ টা করে পাতা, History এর মতো Previous/Next। "Download CSV" বোতাম (দ্বিতীয় ধরনের)।
+- অন্যের job (detail বা download) = 404।
+
+### ডাউনলোড
+- `text/csv`, `utf-8-sig` (Excel এ বাংলা), নাম স্থির `batch-<id>-results.csv` (ব্যবহারকারীর ফাইলের নাম header এ নয়), `Content-Disposition: attachment`।
+- কলাম: row_number, text_preview, category, confidence (০–১, DB তে যেমন), error। `csv.writer` দিয়ে লেখা।
+- CSV injection: যে সেলের প্রথম অক্ষর `=` `+` `-` `@` tab বা CR, তার আগে `'`। সব সেলে।
+- failed job এর আংশিক ফলও ডাউনলোড হয়।
+
+### লিংক
+- Drawer আর Home এর "CSV batch" tab দুটোই `{% url 'batch' %}` (guest এ `login?next=` এর পরেও)।
 
 ---
 
