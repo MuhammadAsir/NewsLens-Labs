@@ -301,7 +301,7 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 
 ### `/model-card/` (সবার জন্য, এই ক্রমে)
 ১. h1 "Model Card", নিচে এক লাইন `--muted`। **Scores** card: model এর নাম (`ModelVersion.name`), Test accuracy, Fresh accuracy (`ModelVersion` থেকে, % এ এক দশমিক), fresh এর পাশে "n = {n_articles}"। Active LSTM না থাকলে বার্তা।
-২. **LSTM and Logistic Regression:** Data Story র chart ৭ হুবহু (partial `templates/analysis/model_comparison_chart.html`, `story.js` এর একই function; y অক্ষ 0 থেকে, fresh এর পাশে n)। এখানে numbers table খোলা (`<details open>`)। নিচে ফাইল থেকে বাক্য: "Higher on the test split: {name}. Higher on fresh articles: {name}." (সমান হলে "Both score {x}%")। Plotly + `plotly_theme.js` + `story.js` এই পাতাতেও load হয় (একই CDN আর SRI); `story.js` শুধু সেই chart আনে যার box পাতায় আছে।
+২. **LSTM and Logistic Regression:** Data Story র chart ৭ হুবহু (partial `templates/analysis/model_comparison_chart.html`, `story.js` এর একই function; y অক্ষ 0 থেকে, fresh এর পাশে n)। এখানে numbers table খোলা (`<details open>`)। বর্ণনার লাইন "Test accuracy and accuracy on fresh articles (n = {n})"। নিচে ফাইল থেকে বাক্য: একই model দুটোতে এগিয়ে থাকলে "Higher on both: {name}."; নইলে "Higher on the test split: {name}. Higher on fresh articles: {name}." (সমান হলে "Both score {x}%")। Plotly + `plotly_theme.js` + `story.js` এই পাতাতেও load হয় (একই CDN আর SRI); `story.js` শুধু সেই chart আনে যার box পাতায় আছে।
 ৩. **MODEL_CARD.md** একটা card এ (`.model-card-text`), যেমন আছে তেমন।
 ৪. **Limits and failures** card:
    - h3 "Wrong answers on fresh articles": বাক্য "{k} of {n} fresh articles were classified wrongly."; table: True category, Model's answer, Confidence (ডানে, %), Date, Article (link)। Confidence বড় থেকে ছোট। খবরের লেখা নেই। (partial `templates/analysis/fresh_wrong_table.html`)
@@ -311,14 +311,14 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 
 ### `/predict/fresh/` (analyst বা superuser; সাধারণ user 403, guest login এ)
 - h1 "Fresh-data", নিচে এক লাইন `--muted` "The LSTM's answers on {n} fresh articles. Article text is not shown."।
-- **Summary** card: Accuracy {x}% (সারি থেকে গোনা: ঠিক ÷ মোট, এক দশমিক), "{k} wrong of {n}"।
+- **Summary** card: দুটো সংখ্যা, প্রতিটায় label, সংখ্যা আর তুলনা: "Accuracy" {x}% (সারি থেকে গোনা: ঠিক ÷ মোট, এক দশমিক); "Wrong answers" {k}, নিচে `--muted` "of {n}" (unslop, ২০২৬-১২-২৩)।
 - **Wrong answers** card: model card এর একই partial table।
-- **All articles** card: সব সারি ফাইলের ক্রমে; কলাম True label, Predicted, Confidence, Correct (`badge-success` "Yes" / `badge-error` "No"), Source, Date।
+- **All articles** card: সব সারি ফাইলের ক্রমে; কলাম True label, Predicted, Confidence, Correct (ঠিক হলে সাধারণ লেখা "Yes", ভুল হলে `badge-error` "No", যাতে চোখ ভুলগুলোতে যায়; unslop, ২০২৬-১২-২৩), Source, Date।
 - ফাইলে সমস্যা হলে পাতায় `alert-error` "The fresh-data file is not available right now.", status 503 (Data Story র মতো)।
 
 ### নিজের বানানো
 - `.model-card-text`: `.story-text` এর ফাঁক আর তালিকা, তার উপর h2 1.5rem, h3 1.25rem (heading font, margin-top 1.5rem), table §৬ এর মতো (header base-200, ঘরে 1px base-300 border, padding 0.5rem 0.75rem, `tabular-nums`, `display: block; overflow-x: auto` ছোট পর্দায়)।
-- `.url-text`: `overflow-wrap: anywhere` (লম্বা URL)।
+- `.url-text`: `overflow-wrap: anywhere` (লম্বা URL)। Table এর ঘরে link এর কলাম `.url-cell`: `min-width: 16rem` (256px), যাতে সরু পর্দায় link কয়েক অক্ষর পরপর না ভাঙে; table আগে থেকেই আড়াআড়ি scroll হয় (unslop, ২০২৬-১২-২৩)।
 
 ### লিংক
 - Drawer এর Model Card আর Fresh-data: `{% url 'model_card' %}`, `{% url 'fresh' %}`। Result এর "Read the Model Card": `{% url 'model_card' %}`।
