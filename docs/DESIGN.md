@@ -297,7 +297,7 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - **নয়:** `error_examples.csv` (খবরের লেখা), খবরের লেখা আছে এমন যেকোনো ফাইল।
 - `fresh_predictions.csv` যাচাই: header ঠিক `true_label, source_url, publication_date, predicted_label, confidence, correct`; দুই label `CATEGORIES` এ; confidence 0–1; correct `True`/`False` আর label দুটো সমান কিনা তার সাথে মেলে; তারিখ `YYYY-MM-DD`; অন্তত একটা সারি। না মিললে `DataSourceError`।
 - Link: `source_url` এর scheme `http` বা `https` আর host থাকলে তবেই `<a href>` (`rel="noopener noreferrer nofollow"`, `target="_blank"`); নইলে সাধারণ লেখা। Link এর লেখা URL নিজেই (`overflow-wrap: anywhere`)।
-- `MODEL_CARD.md` Python-Markdown এ, ধাপ ১৩ এর মতো raw HTML বন্ধ (`team_text.markdown_to_html`), সঙ্গে `tables` আর `toc` (`baselevel: 2`, যাতে ফাইলের `#` পাতায় h2 হয়; লেখা বদলায় না)। `mark_safe` শুধু এই এক জায়গায়, মন্তব্যসহ।
+- `MODEL_CARD.md` Python-Markdown এ, ধাপ ১৩ এর মতো raw HTML বন্ধ (`team_text.markdown_to_html`), সঙ্গে `tables` আর `toc` (`baselevel: 2`, যাতে ফাইলের `#` পাতায় h2 হয়; লেখা বদলায় না; শিরোনামের id `card-` দিয়ে শুরু, যাতে পাতার নিজের `id="bias"` ইত্যাদির সাথে না মেলে)। `mark_safe` শুধু এই এক জায়গায়, মন্তব্যসহ।
 
 ### `/model-card/` (সবার জন্য, এই ক্রমে)
 ১. h1 "Model Card", নিচে এক লাইন `--muted`। **Scores** card: model এর নাম (`ModelVersion.name`), Test accuracy, Fresh accuracy (`ModelVersion` থেকে, % এ এক দশমিক), fresh এর পাশে "n = {n_articles}"। Active LSTM না থাকলে বার্তা।

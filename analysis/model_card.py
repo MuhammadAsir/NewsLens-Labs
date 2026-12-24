@@ -9,6 +9,7 @@ from datetime import date
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from markdown.extensions import toc
 from django.utils.safestring import mark_safe
 
 from predictor.constants import CATEGORIES
@@ -24,6 +25,11 @@ def model_card_path():
     return settings.BASE_DIR / "MODEL_CARD.md"
 
 
+def _card_id(value, separator):
+    """Heading ids from the file start with "card-", so "## Bias" cannot clash with the page's own id="bias"."""
+    return "card-" + toc.slugify(value, separator)
+
+
 def _has_heading(source, word):
     """True if a Markdown heading line (# ...) contains the word, in any case."""
     return any(line.lstrip().startswith("#") and word in line.lower() for line in source.splitlines())
@@ -36,8 +42,10 @@ def model_card():
         source = path.read_text(encoding="utf-8")
     except OSError as exc:
         raise story.DataSourceError(f"MODEL_CARD.md: cannot read ({type(exc).__name__})") from exc
-    html = markdown_to_html(source, extensions=["tables", "toc"],
-                            extension_configs={"toc": {"baselevel": 2}})  # the file's "#" becomes h2 under the page h1
+    html = markdown_to_html(source, extensions=["tables", "toc"], extension_configs={"toc": {
+        "baselevel": 2,  # the file's "#" becomes h2 under the page h1
+        "slugify": _card_id,
+    }})
     return {
         # mark_safe is safe here: the file is the repo's own text and raw HTML is turned off in markdown_to_html,
         # so a tag in the file comes out escaped. This is the only mark_safe for the Model Card.
