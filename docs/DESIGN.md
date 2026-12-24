@@ -33,6 +33,10 @@ Backend আর design দুটোতেই এই নাম ব্যবহা�
 | Data Story লেখা | `analysis/story_text/<chart>.md`, কমান্ড `story_text_status` |
 | Template: Data Story | `templates/analysis/story.html` |
 | JS | `static/js/drawer.js`, `home.js`, `flip.js`, `plotly_theme.js`, `story.js` |
+| URL name: Model Card | `model_card` (/model-card/) |
+| URL name: Fresh-data | `fresh` (/predict/fresh/, analyst বা superuser) |
+| Model Card আর Fresh ডেটা | `analysis.model_card` (ত্রুটি `analysis.story.DataSourceError`) |
+| Template: Model Card, Fresh | `templates/analysis/model_card.html`, `templates/analysis/fresh.html` |
 | Design doc | `docs/DESIGN.md` |
 
 **বাদ গেছে:** আলাদা `tokens.css` (নিচে "Token এর একমাত্র উৎস" দেখো), `predict_text()`, `ValidatedArticleForm`।
@@ -266,7 +270,7 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - **Accessibility:** chart এর `<div>` এ `role="img"` আর ছোট `aria-label`। JS বা Plotly ছাড়াও table কাজ করে।
 - **Plotly CDN:** `plotly.js-dist-min@4.3.1` (jsDelivr)।
   - `integrity="sha384-2dY9TdhIWbG8s33TJPPNN2Yo8Bn2ix8Ju4MmH3wjMYGsISIpKhitUz5QB1NO15i4"` আর `crossorigin="anonymous"`। Hash ফাইল নামিয়ে openssl দিয়ে হিসাব করা।
-  - শুধু `/story/` এ load হয়।
+  - শুধু `/story/` আর `/model-card/` এ load হয় (ধাপ ১৪)।
   - না এলে chart এর জায়গায় লেখা "The chart could not load. The numbers are below."।
 - **Interactive (৩, ৪):**
   - control একটা `<form method="get">` এ।
@@ -281,6 +285,43 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
   - Placeholder "Explanation to be written by the team." `--muted` রঙে, ইটালিক নয়।
   - `python manage.py story_text_status` দেখায় কোন ফাইলে এখনো placeholder।
 - **নিজের লেখা:** শুধু শিরোনাম, অক্ষের নাম, বর্ণনার লাইন আর ফাইল থেকে হিসাব করা সংখ্যা, English এ। কোনো ব্যাখ্যা বা মতামত নয়।
+
+---
+
+## ধাপ ১৪: Model Card আর Fresh-data (২০২৬-১২-২৩)
+
+সব বার্তা English। সংখ্যা শুধু ফাইল বা `ModelVersion` থেকে; নিজের লেখা শুধু শিরোনাম, বর্ণনার লাইন আর ফাইল থেকে পড়া তথ্যের বাক্য, কোনো ব্যাখ্যা নয়। কোনো ফাইল না পেলে বা স্কিমা না মিললে শুধু সেই অংশের জায়গায় এক লাইনের বার্তা (`alert-warning`, icon + লেখা), পাতা 200 থাকে; log এ ফাইলের নাম, ব্যবহারকারী path দেখে না।
+
+### ডেটা (`analysis.model_card`)
+- `MODEL_CARD.md` (শুধু পড়া, প্রতি request এ, cache নয়), `fresh/fresh_predictions.csv` (`utf-8-sig`, লেখা ছাড়া), `metrics/confusion_matrix.csv` (`story.confusion_matrix()`), `metrics/model_comparison.csv` (`story.model_comparison()`), `metrics/fresh_metrics.json` (শুধু `n_articles`), `ModelVersion` (active LSTM)।
+- **নয়:** `error_examples.csv` (খবরের লেখা), খবরের লেখা আছে এমন যেকোনো ফাইল।
+- `fresh_predictions.csv` যাচাই: header ঠিক `true_label, source_url, publication_date, predicted_label, confidence, correct`; দুই label `CATEGORIES` এ; confidence 0–1; correct `True`/`False` আর label দুটো সমান কিনা তার সাথে মেলে; তারিখ `YYYY-MM-DD`; অন্তত একটা সারি। না মিললে `DataSourceError`।
+- Link: `source_url` এর scheme `http` বা `https` আর host থাকলে তবেই `<a href>` (`rel="noopener noreferrer nofollow"`, `target="_blank"`); নইলে সাধারণ লেখা। Link এর লেখা URL নিজেই (`overflow-wrap: anywhere`)।
+- `MODEL_CARD.md` Python-Markdown এ, ধাপ ১৩ এর মতো raw HTML বন্ধ (`team_text.markdown_to_html`), সঙ্গে `tables` আর `toc` (`baselevel: 2`, যাতে ফাইলের `#` পাতায় h2 হয়; লেখা বদলায় না)। `mark_safe` শুধু এই এক জায়গায়, মন্তব্যসহ।
+
+### `/model-card/` (সবার জন্য, এই ক্রমে)
+১. h1 "Model Card", নিচে এক লাইন `--muted`। **Scores** card: model এর নাম (`ModelVersion.name`), Test accuracy, Fresh accuracy (`ModelVersion` থেকে, % এ এক দশমিক), fresh এর পাশে "n = {n_articles}"। Active LSTM না থাকলে বার্তা।
+২. **LSTM and Logistic Regression:** Data Story র chart ৭ হুবহু (partial `templates/analysis/model_comparison_chart.html`, `story.js` এর একই function; y অক্ষ 0 থেকে, fresh এর পাশে n)। এখানে numbers table খোলা (`<details open>`)। নিচে ফাইল থেকে বাক্য: "Higher on the test split: {name}. Higher on fresh articles: {name}." (সমান হলে "Both score {x}%")। Plotly + `plotly_theme.js` + `story.js` এই পাতাতেও load হয় (একই CDN আর SRI); `story.js` শুধু সেই chart আনে যার box পাতায় আছে।
+৩. **MODEL_CARD.md** একটা card এ (`.model-card-text`), যেমন আছে তেমন।
+৪. **Limits and failures** card:
+   - h3 "Wrong answers on fresh articles": বাক্য "{k} of {n} fresh articles were classified wrongly."; table: True category, Model's answer, Confidence (ডানে, %), Date, Article (link)। Confidence বড় থেকে ছোট। খবরের লেখা নেই। (partial `templates/analysis/fresh_wrong_table.html`)
+   - h3 "Technology and Lifestyle": "On the test split: Lifestyle → Technology {n}, the other way {m}." (confusion matrix, সারি = আসল) আর link "See the confusion matrix" → `{% url 'story' %}#confusion-matrix`। নতুন chart নয়।
+৫. **Bias**, **Misuse**: `MODEL_CARD.md` এর কোনো শিরোনামে শব্দটা (ছোট-বড় হাত নির্বিশেষে) না থাকলে আলাদা card এ h2 আর placeholder "To be written by the team" (`.story-placeholder`, `--muted`)। ফাইলে এলে placeholder নিজে থেকে চলে যায়।
+৬. **Privacy** card: "Predictions save your text; you can delete them from History." (History = `{% url 'history' %}` link)।
+
+### `/predict/fresh/` (analyst বা superuser; সাধারণ user 403, guest login এ)
+- h1 "Fresh-data", নিচে এক লাইন `--muted` "The LSTM's answers on {n} fresh articles. Article text is not shown."।
+- **Summary** card: Accuracy {x}% (সারি থেকে গোনা: ঠিক ÷ মোট, এক দশমিক), "{k} wrong of {n}"।
+- **Wrong answers** card: model card এর একই partial table।
+- **All articles** card: সব সারি ফাইলের ক্রমে; কলাম True label, Predicted, Confidence, Correct (`badge-success` "Yes" / `badge-error` "No"), Source, Date।
+- ফাইলে সমস্যা হলে পাতায় `alert-error` "The fresh-data file is not available right now.", status 503 (Data Story র মতো)।
+
+### নিজের বানানো
+- `.model-card-text`: `.story-text` এর ফাঁক আর তালিকা, তার উপর h2 1.5rem, h3 1.25rem (heading font, margin-top 1.5rem), table §৬ এর মতো (header base-200, ঘরে 1px base-300 border, padding 0.5rem 0.75rem, `tabular-nums`, `display: block; overflow-x: auto` ছোট পর্দায়)।
+- `.url-text`: `overflow-wrap: anywhere` (লম্বা URL)।
+
+### লিংক
+- Drawer এর Model Card আর Fresh-data: `{% url 'model_card' %}`, `{% url 'fresh' %}`। Result এর "Read the Model Card": `{% url 'model_card' %}`।
 
 ---
 
