@@ -26,7 +26,7 @@
   }
 
   // --- Contrast: pick white or ink text for a heatmap cell (DESIGN.md: text contrast >= 4.5 where possible) ---
-  const rgb = (hex) => {  // the built CSS may shorten #FFFFFF to #fff
+  const rgb = (hex) => {  // the built CSS may shorten a 6-digit hex colour to 3 digits
     let h = hex.trim().replace("#", "");
     if (h.length === 3) h = [...h].map((c) => c + c).join("");
     return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));

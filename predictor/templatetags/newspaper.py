@@ -114,5 +114,5 @@ def words_left_out(word_count):
 
 @register.filter
 def percent(value):
-    """0.8286 -> 82.9 (one decimal), for the scores stored in ModelVersion."""
+    """0.5 -> 50.0 (one decimal), for the scores stored in ModelVersion."""
     return round(value * 100, 1)
