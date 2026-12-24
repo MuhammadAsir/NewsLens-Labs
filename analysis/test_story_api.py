@@ -7,9 +7,10 @@ from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
 from analysis import story
+from newslens_site.testing import PLAIN_STATIC
 from predictor.constants import CATEGORIES
 
 ARTIFACTS = Path(settings.BASE_DIR) / "ml_artifacts"
@@ -25,6 +26,7 @@ def read_json(relative):
     return json.loads((ARTIFACTS / relative).read_text(encoding="utf-8"))
 
 
+@override_settings(STORAGES=PLAIN_STATIC)  # the 404 page uses {% static %}; without collectstatic there is no manifest
 class ApiTestCase(SimpleTestCase):
     """No database: the Data Story reads files only."""
 
