@@ -229,29 +229,7 @@
   <section id="model-comparison" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="model-comparison-title">
     <h2 id="model-comparison-title" class="font-heading">LSTM and Logistic Regression</h2>
     <p class="text-muted mt-1">Test accuracy and accuracy on {{ comparison.fresh_articles }} fresh articles</p>
-    <div class="story-chart mt-4" data-chart="model-comparison" role="img"
-         aria-label="Bar chart: test and fresh accuracy for the LSTM and Logistic Regression">
-      <p class="story-chart-fallback text-muted">The chart could not load. The numbers are below.</p>
-    </div>
-    <details class="mt-4">
-      <summary>Show the numbers</summary>
-      <div class="mt-2 overflow-x-auto">
-        <table class="table">
-          <thead class="bg-base-200">
-            <tr><th scope="col">Model</th><th scope="col" class="text-right">Test accuracy</th><th scope="col" class="text-right">Fresh accuracy ({{ comparison.fresh_articles }} articles)</th></tr>
-          </thead>
-          <tbody>
-            {% for model in comparison.models %}
-              <tr>
-                <th scope="row">{{ model.name }}</th>
-                <td class="text-right tabular-nums">{{ model.test_accuracy_percent }}%</td>
-                <td class="text-right tabular-nums">{{ model.fresh_accuracy_percent }}%</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </details>
+    {% include "analysis/model_comparison_chart.html" %}
     {% include "analysis/story_text.html" with text=texts.model_comparison %}
   </section>
   {% endif %}

@@ -1,0 +1,25 @@
+{# Chart 7 of the Data Story (LSTM and Logistic Regression), shared with the Model Card. Drawn by story.js. #}
+{# `comparison` = story.model_comparison(); `open` shows the numbers table without a click. #}
+<div class="story-chart mt-4" data-chart="model-comparison" role="img"
+     aria-label="Bar chart: test and fresh accuracy for the LSTM and Logistic Regression">
+  <p class="story-chart-fallback text-muted">The chart could not load. The numbers are below.</p>
+</div>
+<details class="mt-4"{% if open %} open{% endif %}>
+  <summary>Show the numbers</summary>
+  <div class="mt-2 overflow-x-auto">
+    <table class="table">
+      <thead class="bg-base-200">
+        <tr><th scope="col">Model</th><th scope="col" class="text-right">Test accuracy</th><th scope="col" class="text-right">Fresh accuracy ({{ comparison.fresh_articles }} articles)</th></tr>
+      </thead>
+      <tbody>
+        {% for model in comparison.models %}
+          <tr>
+            <th scope="row">{{ model.name }}</th>
+            <td class="text-right tabular-nums">{{ model.test_accuracy_percent }}%</td>
+            <td class="text-right tabular-nums">{{ model.fresh_accuracy_percent }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>

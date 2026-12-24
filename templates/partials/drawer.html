@@ -31,8 +31,7 @@
         </a>
       </li>
       <li>
-        {# পরের ধাপে {% url 'model_card' %} এ বদলাবে #}
-        <a href="/model-card/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Model Card"
+        <a href="{% url 'model_card' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Model Card"
            {% if current == "model_card" %}aria-current="page"{% endif %}>
           <i class="bi bi-card-checklist" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Model Card</span>
         </a>

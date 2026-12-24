@@ -198,8 +198,10 @@
     load(name, apiQuery()).then(DRAW[name]).catch(() => {});
   });
 
-  load("category-counts").then(categoryCounts).catch(() => {});
-  load("confusion-matrix").then(confusionMatrix).catch(() => {});
-  load("category-scores").then(categoryScores).catch(() => {});
-  load("model-comparison").then(modelComparison).catch(() => {});
+  // Only the charts on this page (the Model Card has chart 7 only).
+  const CHARTS = { "category-counts": categoryCounts, "confusion-matrix": confusionMatrix,
+                   "category-scores": categoryScores, "model-comparison": modelComparison };
+  Object.entries(CHARTS).forEach(([name, drawChart]) => {
+    if (box(name)) load(name).then(drawChart).catch(() => {});
+  });
 })();

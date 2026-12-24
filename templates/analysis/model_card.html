@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static newspaper %}
+{% block title %}Model Card - Bangla NewsLens{% endblock %}
+
+{% block content %}
+  <h1>Model Card</h1>
+  <p class="text-muted mt-1">What the LSTM is, how it scores and where it fails</p>
+
+  {# 1. Scores: ModelVersion (database), fresh article count from fresh_metrics.json #}
+  <section id="scores" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="scores-title">
+    <h2 id="scores-title" class="font-heading">Scores</h2>
+    {% if version %}
+      <dl class="mt-4 grid gap-4 sm:grid-cols-3">
+        <div><dt class="text-muted text-sm">Model</dt><dd class="font-semibold">{{ version.name }}</dd></div>
+        <div><dt class="text-muted text-sm">Test accuracy</dt><dd class="font-heading text-2xl font-bold tabular-nums" data-score="test">{{ version.test_accuracy|percent }}%</dd></div>
+        <div>
+          <dt class="text-muted text-sm">Fresh accuracy</dt>
+          <dd class="font-heading text-2xl font-bold tabular-nums" data-score="fresh">{{ version.fresh_accuracy|percent }}%</dd>
+          {% if fresh_articles %}<dd class="text-muted text-sm tabular-nums">n = {{ fresh_articles }} fresh articles</dd>{% endif %}
+        </div>
+      </dl>
+    {% else %}
+      {% include "analysis/notice.html" with text="The model scores are not available right now." %}
+    {% endif %}
+  </section>
+
+  {# 2. LSTM and Logistic Regression: the same chart as the Data Story #}
+  <section id="model-comparison" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="model-comparison-title">
+    <h2 id="model-comparison-title" class="font-heading">LSTM and Logistic Regression</h2>
+    {% if comparison %}
+      <p class="text-muted mt-1">Test accuracy and accuracy on {{ comparison.fresh_articles }} fresh articles (n = {{ comparison.fresh_articles }})</p>
+      {% include "analysis/model_comparison_chart.html" with open=True %}
+      <p class="mt-4" data-higher>
+        {% if higher.test_accuracy_percent %}Higher on the test split: {{ higher.test_accuracy_percent }}.{% else %}Both score {{ comparison.models.0.test_accuracy_percent }}% on the test split.{% endif %}
+        {% if higher.fresh_accuracy_percent %}Higher on fresh articles: {{ higher.fresh_accuracy_percent }}.{% else %}Both score {{ comparison.models.0.fresh_accuracy_percent }}% on fresh articles.{% endif %}
+      </p>
+    {% else %}
+      {% include "analysis/notice.html" with text="The model comparison is not available right now." %}
+    {% endif %}
+  </section>
+
+  {# 3. MODEL_CARD.md as it is (raw HTML off) #}
+  <section id="model-card-text" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-label="Model card">
+    {% if card %}
+      <div class="model-card-text">{{ card.html }}</div>
+    {% else %}
+      {% include "analysis/notice.html" with text="The model card text is not available right now." %}
+    {% endif %}
+  </section>
+
+  {# 4. Limits and failures: only facts read from the files #}
+  <section id="limits" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="limits-title">
+    <h2 id="limits-title" class="font-heading">Limits and failures</h2>
+    <p class="text-muted mt-1">Read from the saved prediction and test files</p>
+
+    <h3 class="font-heading mt-6">Wrong answers on fresh articles</h3>
+    {% if fresh %}
+      <p class="mt-2">{{ fresh.wrong_count }} of {{ fresh.total }} fresh articles were classified wrongly.</p>
+      {% if fresh.wrong %}{% include "analysis/fresh_wrong_table.html" with rows=fresh.wrong %}{% endif %}
+    {% else %}
+      {% include "analysis/notice.html" with text="The fresh predictions are not available right now." %}
+    {% endif %}
+
+    <h3 class="font-heading mt-6">Technology and Lifestyle</h3>
+    {% if pair %}
+      <p class="mt-2" data-pair>On the test split: Lifestyle → Technology {{ pair.lifestyle_as_technology }}, the other way {{ pair.technology_as_lifestyle }}.</p>
+    {% else %}
+      {% include "analysis/notice.html" with text="The confusion matrix is not available right now." %}
+    {% endif %}
+    <a class="link mt-2 inline-block" href="{% url 'story' %}#confusion-matrix">See the confusion matrix</a>
+  </section>
+
+  {# 5. Bias and Misuse: placeholders until MODEL_CARD.md has these sections (the team writes them) #}
+  {% if card and not card.has_bias %}
+    <section id="bias" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="bias-title">
+      <h2 id="bias-title" class="font-heading">Bias</h2>
+      <p class="story-placeholder mt-2">To be written by the team</p>
+    </section>
+  {% endif %}
+  {% if card and not card.has_misuse %}
+    <section id="misuse" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="misuse-title">
+      <h2 id="misuse-title" class="font-heading">Misuse</h2>
+      <p class="story-placeholder mt-2">To be written by the team</p>
+    </section>
+  {% endif %}
+
+  {# 6. Privacy #}
+  <section id="privacy" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="privacy-title">
+    <h2 id="privacy-title" class="font-heading">Privacy</h2>
+    <p class="mt-2">Predictions save your text; you can delete them from <a class="link" href="{% url 'history' %}">History</a>.</p>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {% if comparison %}
+    <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.1/plotly.min.js"
+            integrity="sha384-2dY9TdhIWbG8s33TJPPNN2Yo8Bn2ix8Ju4MmH3wjMYGsISIpKhitUz5QB1NO15i4"
+            crossorigin="anonymous" defer></script>
+    <script src="{% static 'js/plotly_theme.js' %}" defer></script>
+    <script src="{% static 'js/story.js' %}" defer></script>
+  {% endif %}
+{% endblock %}

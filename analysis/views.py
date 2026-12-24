@@ -1,4 +1,5 @@
-"""Data Story: the API (step 12, one read-only GET endpoint per chart) and the /story/ page (step 13)."""
+"""Data Story: the API (step 12, one read-only GET endpoint per chart) and the /story/ page (step 13).
+Model Card page (step 14)."""
 import logging
 
 from django.shortcuts import render
@@ -9,8 +10,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from predictor.constants import CATEGORIES
+from predictor.models import ModelVersion
 
-from . import story, team_text
+from . import model_card, story, team_text
 
 logger = logging.getLogger("analysis")
 
@@ -144,3 +146,29 @@ def story_page(request):
         "texts": {chart.replace("-", "_"): team_text.section_text(chart) for chart in team_text.CHARTS},
     })
     return render(request, "analysis/story.html", context)
+
+
+# --- The /model-card/ page (step 14) ------------------------------------------------------
+
+def _part(load, what):
+    """load() or None if its file is missing or broken (that part of the page shows a notice)."""
+    try:
+        return load()
+    except story.DataSourceError as exc:
+        logger.error("Model Card file problem (%s): %s", what, exc)
+        return None
+
+
+def model_card_page(request):
+    version = ModelVersion.objects.filter(kind=ModelVersion.Kind.LSTM, is_active=True).first()
+    comparison = _part(story.model_comparison, "comparison")
+    context = {
+        "version": version,
+        "fresh_articles": _part(model_card.fresh_article_count, "fresh count"),
+        "comparison": comparison,
+        "higher": model_card.higher_scores(comparison) if comparison else None,
+        "card": _part(model_card.model_card, "model card"),
+        "fresh": _part(model_card.fresh_predictions, "fresh predictions"),
+        "pair": _part(model_card.technology_lifestyle, "confusion matrix"),
+    }
+    return render(request, "analysis/model_card.html", context)

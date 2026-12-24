@@ -47,8 +47,7 @@
                 <li>the article mixes several topics</li>
                 <li>the news is recent: the model learned from older articles</li>
               </ul>
-              {# পরের ধাপে {% url 'model_card' %} এ বদলাবে #}
-              <a class="link mt-2 inline-block" href="/model-card/">Read the Model Card</a>
+              <a class="link mt-2 inline-block" href="{% url 'model_card' %}">Read the Model Card</a>
             </section>
           </div>
           <button type="button" class="btn border-base-300 bg-base-100 mt-6" data-flip-back hidden>Flip back</button>

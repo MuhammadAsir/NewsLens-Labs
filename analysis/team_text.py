@@ -18,8 +18,9 @@ def text_dir():
     return TEXT_DIR
 
 
-def _markdown_to_html(source):
-    md = markdown.Markdown()
+def markdown_to_html(source, **options):
+    """Markdown to HTML with raw HTML turned off. `options` go to markdown.Markdown (e.g. extensions)."""
+    md = markdown.Markdown(**options)
     md.preprocessors.deregister("html_block")  # <div>...</div> blocks
     md.inlinePatterns.deregister("html")       # <script> and other inline tags
     return md.convert(source)  # what is left is escaped by Markdown itself
@@ -38,4 +39,4 @@ def section_text(chart):
     if status(chart) != "written":
         return {"placeholder": True}
     source = (text_dir() / f"{chart}.md").read_text(encoding="utf-8")
-    return {"placeholder": False, "html": mark_safe(_markdown_to_html(source))}  # raw HTML is off, see above
+    return {"placeholder": False, "html": mark_safe(markdown_to_html(source))}  # raw HTML is off, see above

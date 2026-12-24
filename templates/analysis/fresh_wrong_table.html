@@ -1,0 +1,23 @@
+{# The wrong fresh answers, most confident first (model_card.fresh_predictions()["wrong"]). No article text. #}
+{% load newspaper %}
+<div class="mt-4 overflow-x-auto">
+  <table class="table">
+    <thead class="bg-base-200">
+      <tr>
+        <th scope="col">True category</th><th scope="col">Model's answer</th><th scope="col" class="text-right">Confidence</th>
+        <th scope="col">Date</th><th scope="col">Article</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr data-wrong-row>
+          <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.true_label|category_key }}" aria-hidden="true"></span> {{ row.true_label }}</td>
+          <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.predicted_label|category_key }}" aria-hidden="true"></span> {{ row.predicted_label }}</td>
+          <td class="text-right tabular-nums">{{ row.confidence_percent }}%</td>
+          <td class="whitespace-nowrap tabular-nums">{{ row.publication_date|date:"Y-m-d" }}</td>
+          <td>{% include "analysis/fresh_link.html" %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
