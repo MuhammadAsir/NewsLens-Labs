@@ -313,12 +313,12 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - h1 "Fresh-data", নিচে এক লাইন `--muted` "The LSTM's answers on {n} fresh articles. Article text is not shown."।
 - **Summary** card: দুটো সংখ্যা, প্রতিটায় label, সংখ্যা আর তুলনা: "Accuracy" {x}% (সারি থেকে গোনা: ঠিক ÷ মোট, এক দশমিক); "Wrong answers" {k}, নিচে `--muted` "of {n}" (unslop, ২০২৬-১২-২৩)।
 - **Wrong answers** card: model card এর একই partial table।
-- **All articles** card: সব সারি ফাইলের ক্রমে; কলাম True label, Predicted, Confidence, Correct (ঠিক হলে সাধারণ লেখা "Yes", ভুল হলে `badge-error` "No", যাতে চোখ ভুলগুলোতে যায়; unslop, ২০২৬-১২-২৩), Source, Date।
+- **All articles** card: সব সারি ফাইলের ক্রমে; কলাম True label, Predicted, Confidence, Correct (ঠিক হলে সাধারণ লেখা "Yes", ভুল হলে `badge-error` "No", যাতে চোখ ভুলগুলোতে যায়; unslop, ২০২৬-১২-২৩), Date, Source।
 - ফাইলে সমস্যা হলে পাতায় `alert-error` "The fresh-data file is not available right now.", status 503 (Data Story র মতো)।
 
 ### নিজের বানানো
 - `.model-card-text`: `.story-text` এর ফাঁক আর তালিকা, তার উপর h2 1.5rem, h3 1.25rem (heading font, margin-top 1.5rem), table §৬ এর মতো (header base-200, ঘরে 1px base-300 border, padding 0.5rem 0.75rem, `tabular-nums`, `display: block; overflow-x: auto` ছোট পর্দায়)।
-- `.url-text`: `overflow-wrap: anywhere` (লম্বা URL)। Table এর ঘরে link এর কলাম `.url-cell`: `min-width: 16rem` (256px), যাতে সরু পর্দায় link কয়েক অক্ষর পরপর না ভাঙে; table আগে থেকেই আড়াআড়ি scroll হয় (unslop, ২০২৬-১২-২৩)।
+- `.url-text`: `overflow-wrap: anywhere` (লম্বা URL)। Table এর ঘরে link এর কলাম `.url-cell`: `min-width: 16rem` (256px), যাতে link কয়েক অক্ষর পরপর না ভাঙে (সারি বড়জোর দুই-তিন লাইন); card এর চেয়ে চওড়া হলে table §৬ এর মতো আড়াআড়ি scroll হয়। Link এর কলাম সবসময় শেষে, যাতে scroll এ শুধু URL এর শেষ অংশ ঢাকে, তারিখ নয় (unslop, ২০২৬-১২-২৩)।
 
 ### লিংক
 - Drawer এর Model Card আর Fresh-data: `{% url 'model_card' %}`, `{% url 'fresh' %}`। Result এর "Read the Model Card": `{% url 'model_card' %}`।

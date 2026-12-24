@@ -15,7 +15,7 @@
           <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.predicted_label|category_key }}" aria-hidden="true"></span> {{ row.predicted_label }}</td>
           <td class="text-right tabular-nums">{{ row.confidence_percent }}%</td>
           <td class="whitespace-nowrap tabular-nums">{{ row.publication_date|date:"Y-m-d" }}</td>
-          <td>{% include "analysis/fresh_link.html" %}</td>
+          <td class="url-cell">{% include "analysis/fresh_link.html" %}</td>
         </tr>
       {% endfor %}
     </tbody>

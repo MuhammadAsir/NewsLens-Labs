@@ -28,11 +28,15 @@
   <section id="model-comparison" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="model-comparison-title">
     <h2 id="model-comparison-title" class="font-heading">LSTM and Logistic Regression</h2>
     {% if comparison %}
-      <p class="text-muted mt-1">Test accuracy and accuracy on {{ comparison.fresh_articles }} fresh articles (n = {{ comparison.fresh_articles }})</p>
+      <p class="text-muted mt-1">Test accuracy and accuracy on fresh articles (n = {{ comparison.fresh_articles }})</p>
       {% include "analysis/model_comparison_chart.html" with open=True %}
       <p class="mt-4" data-higher>
-        {% if higher.test_accuracy_percent %}Higher on the test split: {{ higher.test_accuracy_percent }}.{% else %}Both score {{ comparison.models.0.test_accuracy_percent }}% on the test split.{% endif %}
-        {% if higher.fresh_accuracy_percent %}Higher on fresh articles: {{ higher.fresh_accuracy_percent }}.{% else %}Both score {{ comparison.models.0.fresh_accuracy_percent }}% on fresh articles.{% endif %}
+        {% if higher.test_accuracy_percent and higher.test_accuracy_percent == higher.fresh_accuracy_percent %}
+          Higher on both: {{ higher.test_accuracy_percent }}.
+        {% else %}
+          {% if higher.test_accuracy_percent %}Higher on the test split: {{ higher.test_accuracy_percent }}.{% else %}Both score {{ comparison.models.0.test_accuracy_percent }}% on the test split.{% endif %}
+          {% if higher.fresh_accuracy_percent %}Higher on fresh articles: {{ higher.fresh_accuracy_percent }}.{% else %}Both score {{ comparison.models.0.fresh_accuracy_percent }}% on fresh articles.{% endif %}
+        {% endif %}
       </p>
     {% else %}
       {% include "analysis/notice.html" with text="The model comparison is not available right now." %}

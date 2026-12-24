@@ -106,12 +106,23 @@ class ModelCardPageTests(CacheMixin, TestCase):
             self.assertIn(f"<th scope=\"row\">{row['model']}</th>", html)
             self.assertIn(percent(row["test_accuracy"]), html)
             self.assertIn(percent(row["fresh_accuracy"]), html)
-        for key, words in (("test_accuracy", "Higher on the test split"), ("fresh_accuracy", "Higher on fresh articles")):
-            best = max(rows, key=lambda r: float(r[key]))
-            self.assertIn(f"{words}: {best['model']}.", html)
+        best_test = max(rows, key=lambda r: float(r["test_accuracy"]))["model"]
+        best_fresh = max(rows, key=lambda r: float(r["fresh_accuracy"]))["model"]
+        if best_test == best_fresh:  # one model ahead on both: one sentence
+            self.assertIn(f"Higher on both: {best_test}.", html)
+        else:
+            self.assertIn(f"Higher on the test split: {best_test}.", html)
+            self.assertIn(f"Higher on fresh articles: {best_fresh}.", html)
         self.assertIn('data-chart="model-comparison"', html)
         self.assertIn("<details class=\"mt-4\" open>", html)  # the numbers are not hidden here
-        self.assertIn(f"n = {read_json('metrics/fresh_metrics.json')['n_articles']}", html)
+        n = read_json("metrics/fresh_metrics.json")["n_articles"]
+        self.assertIn(f"accuracy on fresh articles (n = {n})", html)
+        self.assertNotIn(f"{n} fresh articles (n = {n})", html)  # the number only once
+
+    def test_higher_sentence_names_each_split_when_the_leaders_differ(self):
+        comparison = {"models": [{"name": "A", "test_accuracy_percent": 90.0, "fresh_accuracy_percent": 80.0},
+                                 {"name": "B", "test_accuracy_percent": 85.0, "fresh_accuracy_percent": 80.0}]}
+        self.assertEqual(model_card.higher_scores(comparison), {"test_accuracy_percent": "A", "fresh_accuracy_percent": None})
 
     def test_plotly_and_story_js_are_loaded(self):
         html = self.html()
@@ -334,8 +345,11 @@ class FreshPageTests(CacheMixin, TestCase):
         self.assertEqual(len(rows), read_json("metrics/fresh_metrics.json")["n_articles"])
         accuracy = read_json("metrics/fresh_metrics.json")["fresh_accuracy"]
         self.assertIn(f"data-accuracy>{percent(accuracy)}</dd>", html)
-        self.assertIn(f"{len(wrong)} wrong of {len(rows)}", html)
+        self.assertIn(f"data-wrong-count>{len(wrong)}</dd>", html)
+        self.assertIn(f"of {len(rows)} articles", html)
         self.assertEqual(html.count('class="badge badge-error">No'), len(wrong))
+        self.assertNotIn("badge-success", html)  # correct rows are plain text, only the mistakes stand out
+        self.assertEqual(html.count('<td class="url-cell">'), len(rows) + len(wrong))
         for r in rows:
             self.assertIn(r["source_url"], html)
             self.assertIn(r["publication_date"], html)

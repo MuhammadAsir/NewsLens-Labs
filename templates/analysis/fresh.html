@@ -16,7 +16,11 @@
     <h2 id="summary-title" class="font-heading">Summary</h2>
     <dl class="mt-4 grid gap-4 sm:grid-cols-2">
       <div><dt class="text-muted text-sm">Accuracy</dt><dd class="font-heading text-2xl font-bold tabular-nums" data-accuracy>{{ fresh.accuracy_percent }}%</dd></div>
-      <div><dt class="text-muted text-sm">Wrong answers</dt><dd class="font-heading text-2xl font-bold tabular-nums" data-wrong-count>{{ fresh.wrong_count }} wrong of {{ fresh.total }}</dd></div>
+      <div>
+        <dt class="text-muted text-sm">Wrong answers</dt>
+        <dd class="font-heading text-2xl font-bold tabular-nums" data-wrong-count>{{ fresh.wrong_count }}</dd>
+        <dd class="text-muted text-sm tabular-nums">of {{ fresh.total }} articles</dd>
+      </div>
     </dl>
   </section>
 
@@ -38,7 +42,7 @@
         <thead class="bg-base-200">
           <tr>
             <th scope="col">True label</th><th scope="col">Predicted</th><th scope="col" class="text-right">Confidence</th>
-            <th scope="col">Correct</th><th scope="col">Source</th><th scope="col">Date</th>
+            <th scope="col">Correct</th><th scope="col">Date</th><th scope="col">Source</th>
           </tr>
         </thead>
         <tbody>
@@ -47,9 +51,9 @@
               <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.true_label|category_key }}" aria-hidden="true"></span> {{ row.true_label }}</td>
               <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.predicted_label|category_key }}" aria-hidden="true"></span> {{ row.predicted_label }}</td>
               <td class="text-right tabular-nums">{{ row.confidence_percent }}%</td>
-              <td>{% if row.correct %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-error">No</span>{% endif %}</td>
-              <td>{% include "analysis/fresh_link.html" %}</td>
+              <td>{% if row.correct %}Yes{% else %}<span class="badge badge-error">No</span>{% endif %}</td>
               <td class="whitespace-nowrap tabular-nums">{{ row.publication_date|date:"Y-m-d" }}</td>
+              <td class="url-cell">{% include "analysis/fresh_link.html" %}</td>
             </tr>
           {% endfor %}
         </tbody>
