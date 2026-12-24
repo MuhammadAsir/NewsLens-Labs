@@ -14,10 +14,11 @@ CHECKS=(
   "/ 200"
   "/predict/history/ 302"            # login required, so a guest is sent to the login page
   "/static/css/app.built.css 200"
-  # Add these when their steps are done:
-  # "/story/ 200"                    # step 13
-  # "/model-card/ 200"               # step 14
-  # "/predict/batch/ 302"            # step 11 (login required)
+  "/story/ 200"
+  "/api/story/model-comparison/ 200"
+  "/model-card/ 200"
+  "/predict/batch/ 302"              # login required
+  "/predict/fresh/ 302"              # analysts only; a guest is sent to the login page
 )
 
 for check in "${CHECKS[@]}"; do
