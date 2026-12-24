@@ -1,5 +1,5 @@
 """Data Story: the API (step 12, one read-only GET endpoint per chart) and the /story/ page (step 13).
-Model Card page (step 14)."""
+Model Card and Fresh-data pages (step 14)."""
 import logging
 
 from django.shortcuts import render
@@ -9,6 +9,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.permissions import analyst_required
 from predictor.constants import CATEGORIES
 from predictor.models import ModelVersion
 
@@ -172,3 +173,15 @@ def model_card_page(request):
         "pair": _part(model_card.technology_lifestyle, "confusion matrix"),
     }
     return render(request, "analysis/model_card.html", context)
+
+
+# --- The /predict/fresh/ page (step 14, analysts only) ------------------------------------
+
+@analyst_required
+def fresh_page(request):
+    try:
+        fresh = model_card.fresh_predictions()
+    except story.DataSourceError as exc:
+        logger.error("Fresh-data file problem: %s", exc)
+        return render(request, "analysis/fresh.html", {"unavailable": True}, status=503)
+    return render(request, "analysis/fresh.html", {"fresh": fresh})

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load newspaper %}
+{% block title %}Fresh-data - Bangla NewsLens{% endblock %}
+
+{% block content %}
+  <h1>Fresh-data</h1>
+  {% if unavailable %}
+    <div role="alert" class="alert alert-error message mt-6">
+      <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+      <span>The fresh-data file is not available right now.</span>
+    </div>
+  {% else %}
+  <p class="text-muted mt-1">The LSTM's answers on {{ fresh.total }} fresh articles. Article text is not shown.</p>
+
+  <section id="summary" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="summary-title">
+    <h2 id="summary-title" class="font-heading">Summary</h2>
+    <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div><dt class="text-muted text-sm">Accuracy</dt><dd class="font-heading text-2xl font-bold tabular-nums" data-accuracy>{{ fresh.accuracy_percent }}%</dd></div>
+      <div><dt class="text-muted text-sm">Wrong answers</dt><dd class="font-heading text-2xl font-bold tabular-nums" data-wrong-count>{{ fresh.wrong_count }} wrong of {{ fresh.total }}</dd></div>
+    </dl>
+  </section>
+
+  <section id="wrong" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="wrong-title">
+    <h2 id="wrong-title" class="font-heading">Wrong answers</h2>
+    <p class="text-muted mt-1">Most confident first</p>
+    {% if fresh.wrong %}
+      {% include "analysis/fresh_wrong_table.html" with rows=fresh.wrong %}
+    {% else %}
+      <p class="mt-4">No wrong answers.</p>
+    {% endif %}
+  </section>
+
+  <section id="all" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="all-title">
+    <h2 id="all-title" class="font-heading">All {{ fresh.total }} articles</h2>
+    <p class="text-muted mt-1">In the order of the file</p>
+    <div class="mt-4 overflow-x-auto">
+      <table class="table">
+        <thead class="bg-base-200">
+          <tr>
+            <th scope="col">True label</th><th scope="col">Predicted</th><th scope="col" class="text-right">Confidence</th>
+            <th scope="col">Correct</th><th scope="col">Source</th><th scope="col">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in fresh.rows %}
+            <tr data-fresh-row>
+              <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.true_label|category_key }}" aria-hidden="true"></span> {{ row.true_label }}</td>
+              <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.predicted_label|category_key }}" aria-hidden="true"></span> {{ row.predicted_label }}</td>
+              <td class="text-right tabular-nums">{{ row.confidence_percent }}%</td>
+              <td>{% if row.correct %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-error">No</span>{% endif %}</td>
+              <td>{% include "analysis/fresh_link.html" %}</td>
+              <td class="whitespace-nowrap tabular-nums">{{ row.publication_date|date:"Y-m-d" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}

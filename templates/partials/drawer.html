@@ -56,8 +56,7 @@
       {% if is_analyst %}
         <li class="menu-title is-drawer-close:hidden">Analyst</li>
         <li>
-          {# পরের ধাপে {% url 'fresh' %} এ বদলাবে #}
-          <a href="/predict/fresh/" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Fresh-data"
+          <a href="{% url 'fresh' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Fresh-data"
              {% if current == "fresh" %}aria-current="page"{% endif %}>
             <i class="bi bi-clipboard-check" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Fresh-data</span>
           </a>
