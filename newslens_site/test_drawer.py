@@ -1,5 +1,6 @@
 import re
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 
@@ -66,6 +67,23 @@ class DrawerTests(TestCase):
         nav = self.drawer()
         self.assertEqual(nav.count('aria-current="page"'), 1)
         self.assertRegex(nav, r'<a href="/"[^>]*aria-current="page"')
+
+    def test_model_card_is_marked_as_current_page(self):
+        nav = self.drawer(path="/model-card/")
+        self.assertEqual(nav.count('aria-current="page"'), 1)
+        self.assertRegex(nav, r'<a href="/model-card/"[^>]*aria-current="page"')
+
+    def test_fresh_data_is_marked_as_current_page_for_an_analyst(self):
+        nav = self.drawer(self.make("a", role="analyst"), path="/predict/fresh/")
+        self.assertEqual(nav.count('aria-current="page"'), 1)
+        self.assertRegex(nav, r'<a href="/predict/fresh/"[^>]*aria-current="page"')
+
+    def test_model_card_and_fresh_links_use_url_names(self):
+        source = (settings.BASE_DIR / "templates" / "partials" / "drawer.html").read_text(encoding="utf-8")
+        self.assertIn("{% url 'model_card' %}", source)
+        self.assertIn("{% url 'fresh' %}", source)
+        self.assertNotIn('href="/model-card/"', source)
+        self.assertNotIn('href="/predict/fresh/"', source)
 
     def test_login_page_marks_the_login_button(self):
         nav = self.drawer(path="/login/")

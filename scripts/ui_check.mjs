@@ -1,4 +1,5 @@
-// UI check with Playwright: step 10 (Home -> newspaper -> flip) and step 13 (Data Story). Not a unit test: it drives a running site.
+// UI check with Playwright: step 10 (Home -> newspaper -> flip), step 13 (Data Story) and step 14 (Model Card, Fresh-data).
+// Not a unit test: it drives a running site.
 //
 // How to run (Playwright is NOT in frontend/package.json on purpose):
 //   1. Install Playwright in any folder outside the repo, for example:
@@ -13,7 +14,8 @@
 //        set PLAYWRIGHT_DIR=C:\tools\pw
 //        node scripts/ui_check.mjs --base http://127.0.0.1:8000 --user demo_user --password <pw>
 //      Options: --out <folder for screenshots> (default: <temp>/newslens-ui-check), --browsers chromium,firefox,
-//               --pages home,result,story (default: all three; story needs no login)
+//               --pages home,result,story,modelcard,fresh (default: all; story and modelcard need no login),
+//               --analyst <user with the analyst role, same password> (default demo_analyst, for fresh)
 // It prints OK/FAIL per check and exits with 1 if anything failed. It creates a few predictions for the user.
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
@@ -23,8 +25,8 @@ import { join } from "node:path";
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
 const BASE = arg("base", "http://127.0.0.1:8000"), USER = arg("user", "demo_user"), PASSWORD = arg("password");
 const OUT = arg("out", join(tmpdir(), "newslens-ui-check")), BROWSERS = arg("browsers", "chromium,firefox").split(",");
-const PAGES = arg("pages", "home,result,story").split(",");
-if (!process.env.PLAYWRIGHT_DIR || (!PASSWORD && PAGES.some((p) => p !== "story"))) {
+const PAGES = arg("pages", "home,result,story,modelcard,fresh").split(","), ANALYST = arg("analyst", "demo_analyst");
+if (!process.env.PLAYWRIGHT_DIR || (!PASSWORD && PAGES.some((p) => p !== "story" && p !== "modelcard"))) {
   console.error("Set PLAYWRIGHT_DIR and pass --password (see the comment at the top of this file).");
   process.exit(2);
 }
@@ -40,9 +42,9 @@ const noSideScroll = (page) => page.evaluate(() => document.documentElement.scro
 const homeUrl = (url) => url.pathname === "/";
 const wordCount = (page) => page.textContent("[data-word-count]");
 
-async function login(page) {
+async function login(page, user = USER) {
   await page.goto(`${BASE}/login/`);
-  await page.fill("#id_username", USER);
+  await page.fill("#id_username", user);
   await page.fill("#id_password", PASSWORD);
   await page.click("form.form-fields button[type=submit]");
   await page.waitForURL((url) => !url.pathname.startsWith("/login/"));
@@ -287,11 +289,51 @@ async function storyChecks(browser, name) {
   await nojs.close();
 }
 
+async function widthChecks(page, name, label) {
+  for (const w of WIDTHS) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.waitForTimeout(500);
+    check(await noSideScroll(page), `${name} ${w}px: ${label} has no horizontal scroll`);
+    await page.screenshot({ path: join(OUT, `${name}_${label.toLowerCase().replace(/\W+/g, "-")}_${w}.png`), fullPage: true });
+  }
+}
+
+async function modelCardChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [], api = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("request", (r) => { if (r.url().includes("/api/story/")) api.push(new URL(r.url()).pathname); });
+  await page.goto(`${BASE}/model-card/`);
+  await page.waitForFunction(() => document.querySelector('[data-chart="model-comparison"] .main-svg'), null, { timeout: 30000 });
+  check(true, `${name}: Model Card draws the comparison chart`);
+  check(api.length === 1 && api[0] === "/api/story/model-comparison/", `${name}: Model Card asks the API for that chart only (${api.join(", ")})`);
+  const yRange = await page.evaluate(() => document.querySelector('[data-chart="model-comparison"]').layout.yaxis.range);
+  check(yRange[0] === 0, `${name}: comparison y axis starts at 0`);
+  await widthChecks(page, name, "Model Card");
+  check(errors.length === 0, `${name}: Model Card has no console errors ${errors.join(" | ")}`);
+  await ctx.close();
+}
+
+async function freshChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await login(page, ANALYST);
+  const response = await page.goto(`${BASE}/predict/fresh/`);
+  check(response.status() === 200, `${name}: Fresh-data is 200 for ${ANALYST}`);
+  check(await page.locator("[data-fresh-row]").count() > 0, `${name}: Fresh-data lists rows`);
+  await widthChecks(page, name, "Fresh-data");
+  await ctx.close();
+}
+
 for (const name of BROWSERS) {
   const browser = await playwright[name].launch();
   if (PAGES.includes("home")) await homeChecks(browser, name);
   if (PAGES.includes("result")) await resultChecks(browser, name);
   if (PAGES.includes("story")) await storyChecks(browser, name);
+  if (PAGES.includes("modelcard")) await modelCardChecks(browser, name);
+  if (PAGES.includes("fresh")) await freshChecks(browser, name);
   await browser.close();
 }
 console.log(`\nscreenshots: ${OUT}\nfailures: ${failures}`);
