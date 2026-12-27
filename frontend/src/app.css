@@ -275,6 +275,10 @@
    648px to the content's left edge (x 880 - 232 in the mockup). On a narrow desktop its left part is cut off. */
 @media (min-width: 1024px) {
   .page-blob { left: max(648px, calc(100% - 650px)); width: auto; }
+  /* Layout fix: on a page with a centred 760px column the text sits where the blob was, and Neutral 600 text is
+     below 4.5 on any blob colour. So there the blob starts at the column's right edge: the content's middle is
+     50% + 10px of this box (43px left, 23px right padding), plus half the column, 380px. Narrower: no blob. */
+  .drawer-content:has(.hero, .page-column) .page-blob { left: max(648px, calc(50% + 390px)); }
 }
 .drawer-content > header, .drawer-content > main { position: relative; z-index: 1; }
 @media (min-width: 1024px) {
@@ -321,7 +325,16 @@
 
 /* ---- Step 10: Home, Result (newspaper) and Flip. Values from DESIGN.md "ধাপ ১০". ---- */
 
-/* Home */
+/* Home: the centred hero (DESIGN.md "Layout fix" (ক)). main becomes a flex column on this page only; two empty
+   flex parts share the spare height 3 : 4 above and below. With little room they shrink to 0 and the page grows. */
+.app-main:has(> .hero) { display: flex; flex-direction: column; }
+.hero { flex: 1; display: flex; flex-direction: column; }
+.hero::before { content: ""; flex: 3; }
+.hero::after { content: ""; flex: 4; }
+.hero-inner { width: 100%; max-width: 760px; margin-inline: auto; text-align: center; }
+.hero-inner > p { margin-inline: auto; }
+.hero-form { margin-top: 22px; text-align: left; }    /* 22px: the page head's gap (U.10) */
+.hero-below { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 24px; }
 .hero-title { text-wrap: balance; }  /* size from h1 (U.2) */
 .article-box {  /* the U1 card (U.5, U.10): 12px corners, --card-border; the shadow comes from .card-shadow */
   background: var(--color-base-100); border: 1px solid var(--card-border);
