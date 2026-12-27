@@ -185,6 +185,10 @@
   background: var(--page-pill-bg); color: var(--page-pill-text); font-size: 14px; line-height: 1;
 }
 .page-pill .bi { font-size: 18px; line-height: 1; color: var(--page-pill-icon); }
+/* Layout fix: a centred column (Batch CSV) and a centred page head inside it */
+.page-column { max-width: 760px; margin-inline: auto; }
+.page-head-center { margin-inline: auto; text-align: center; }
+.page-head-center > p:not(.page-pill) { margin-inline: auto; }
 
 :focus-visible { outline: 2px solid var(--color-info); outline-offset: 2px; }
 .link { color: var(--color-info); }   /* §3: info is the link colour */
@@ -307,7 +311,7 @@
 /* Django forms rendered with partials/form_fields.html inside .form-fields */
 .form-fields > div { margin-bottom: 1rem; }
 .form-fields label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
-.form-fields input:not([type="hidden"]):not([type="checkbox"]) {
+.form-fields input:not([type="hidden"]):not([type="checkbox"]):not([type="file"]) {
   width: 100%; min-height: 2.75rem; padding: 0 0.875rem;
   background: var(--color-base-100); border: 1px solid var(--color-base-300);
   border-radius: var(--radius-field);
@@ -318,6 +322,20 @@
   border-radius: var(--radius-field);
 }
 .form-fields input[aria-invalid="true"], .form-fields textarea[aria-invalid="true"] { border-color: var(--color-error); }
+/* File input (Layout fix (খ)): the real <input type="file">, no box of its own; its button is a second-level button
+   (Primary outline on a light tint), so "Classify file" stays the one full-colour button. The browser writes the
+   chosen file's name (or "No file chosen") next to it. */
+.form-fields input[type="file"] {
+  display: block; width: 100%; min-height: 2.75rem; border-radius: var(--radius-field);
+  font-size: 14px; color: var(--color-base-content); cursor: pointer;
+}
+.form-fields input[type="file"]::file-selector-button {
+  min-height: 2.75rem; margin-right: 12px; padding: 0 16px;
+  border: 1px solid var(--color-primary); border-radius: var(--radius-field);
+  background: var(--page-pill-bg); color: var(--color-primary); font: inherit; font-weight: 600; cursor: pointer;
+}
+.form-fields input[type="file"]:hover::file-selector-button { background: var(--stat-blue-bg); }
+.form-fields input[type="file"][aria-invalid="true"]::file-selector-button { border-color: var(--color-error); }
 .form-fields .helptext { display: block; color: var(--muted); font-size: 0.875rem; margin-top: 0.25rem; }
 .form-fields .helptext ul { list-style: disc; padding-left: 1.25rem; }
 .errorlist { color: var(--color-error); font-size: 0.875rem; margin-top: 0.25rem; }
