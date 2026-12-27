@@ -651,3 +651,8 @@ Data Story ছবির হুবহু; Model Card আর Fresh-data একই 
 - **মাঝখানে থাকার মাপ (ui_check, chromium + firefox):** ১০২৪ আর ১৪৪০px এ Home এর বাক্স, Batch এর card, Log in আর Create account এর card, আর প্রতিটার H1 এর কেন্দ্র মূল অংশের কেন্দ্র থেকে **0.0px** দূরে (sidebar খোলা বা rail, দুই অবস্থাতেই)। পাতার কেন্দ্র মানে `<main>` এর padding ছাড়া অংশ; sidebar বাদ, তাই জানালার কেন্দ্র থেকে sidebar এর অর্ধেক ডানে।
 - **ফাইল বোতাম:** chromium আর firefox এ দেখতে একই (44px, Primary border আর লেখা, tint পটভূমি, Tab এ 2px focus ring)। তফাত শুধু browser এর নিজের লেখায় ("Choose File" / "No file chosen" বনাম "Browse…" / "No file selected.")। Contrast: tint এ Primary 5.68, hover এ 5.36, সাদায় border 6.29।
 - **Rail:** অতিথির icon বোতাম 44 × 44 (`.btn-square` এর মাপ `is-drawer-close:` variant এ আসে না, তাই rail এ `width: 2.75rem` আলাদা করে)। লগইন করা ব্যবহারকারীর avatar rail এ লুকানোর কথা ছিল (`is-drawer-close:hidden`), কিন্তু `.sidebar-avatar` এর নিজের `display: grid` (layer এর বাইরে) জিতে যাচ্ছিল, তাই 72px এ avatar আর logout গাদাগাদি হচ্ছিল। এখন rail এ শুধু logout (আগে থেকে থাকা ভুল, এই ধাপে ঠিক করা)।
+
+**Home এর লেখার বাক্স: চ্যাপ্টা আর চওড়া (মালিকের অনুরোধ, "আরেকটু")**
+- বাক্স (`.hero-form`) সর্বোচ্চ **880px** (আগে 760px)। H1, বর্ণনা আর নিচের tab/pill আগের মতো 760px এ, মাঝখানে; শুধু বাক্স চওড়া।
+- লেখার জায়গা **৪ লাইন** উঁচু (`height: 6.8em` = 4 × line-height 1.7; আগে `rows="6"` থেকে প্রায় ১৬৩px)। `resize: vertical` আছে, তাই ব্যবহারকারী টেনে বড় করতে পারে; লম্বা লেখায় ভেতরে scroll। forms.py এর `rows` বদলায় না (CSS এর height জেতে)।
+- Blob: Home এ এখন বাক্সের ডান কিনারা থেকে শুরু, `max(648px, 50% + 450px)` (440 + 10); Batch এর কলাম আগের মতো `50% + 390px`।

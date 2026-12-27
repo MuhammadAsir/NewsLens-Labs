@@ -297,7 +297,8 @@
   /* Layout fix: on a page with a centred 760px column the text sits where the blob was, and Neutral 600 text is
      below 4.5 on any blob colour. So there the blob starts at the column's right edge: the content's middle is
      50% + 10px of this box (43px left, 23px right padding), plus half the column, 380px. Narrower: no blob. */
-  .drawer-content:has(.hero, .page-column) .page-blob { left: max(648px, calc(50% + 390px)); }
+  .drawer-content:has(.page-column) .page-blob { left: max(648px, calc(50% + 390px)); }
+  .drawer-content:has(.hero) .page-blob { left: max(648px, calc(50% + 450px)); }  /* the 880px text box: half is 440px */
   .drawer-content:has(.page-center) .page-blob { left: max(648px, calc(50% + 220px)); }  /* 420px card: half is 210px */
 }
 .drawer-content > header, .drawer-content > main { position: relative; z-index: 1; }
@@ -365,8 +366,8 @@
 .hero { flex: 1; display: flex; flex-direction: column; }
 .hero::before { content: ""; flex: 3; }
 .hero::after { content: ""; flex: 4; }
-.hero-inner { width: 100%; max-width: 760px; margin-inline: auto; text-align: center; }
-.hero-inner > p { margin-inline: auto; }
+.hero-inner { width: 100%; max-width: 880px; margin-inline: auto; text-align: center; }  /* the text box's width */
+.hero-title, .hero-inner > p, .hero-below { max-width: 760px; margin-inline: auto; }   /* title, lead, tabs: 760px */
 .hero-form { margin-top: 22px; text-align: left; }    /* 22px: the page head's gap (U.10) */
 .hero-below { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 24px; }
 .hero-title { text-wrap: balance; }  /* size from h1 (U.2) */
@@ -377,7 +378,7 @@
 .article-box:focus-within { outline: 2px solid var(--color-info); outline-offset: 2px; }  /* the box carries the ring */
 .article-box:has(textarea[aria-invalid="true"]) { border-color: var(--color-error); }
 .article-box textarea {
-  display: block; width: 100%; min-height: 150px; padding: 0; border: 0;
+  display: block; width: 100%; height: 6.8em; min-height: 6.8em; padding: 0; border: 0;  /* 4 lines of 1.7 */
   background: transparent; line-height: 1.7; resize: vertical;
 }
 .article-box textarea:focus-visible { outline: none; }
