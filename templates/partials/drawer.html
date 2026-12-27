@@ -92,7 +92,7 @@
       {% endif %}
     </ul>
 
-    <div class="sidebar-user">
+    <div class="sidebar-user{% if not user.is_authenticated %} sidebar-guest{% endif %}">
       {% if user.is_authenticated %}
         {% with name=user|email_name %}
           <span class="sidebar-avatar is-drawer-close:hidden" aria-hidden="true">{{ name|first|upper }}</span>
@@ -108,10 +108,15 @@
           </button>
         </form>
       {% else %}
-        <div class="flex w-full flex-col gap-2 is-drawer-close:hidden">
-          <a href="{% url 'login' %}" class="btn btn-primary" {% if current == "login" %}aria-current="page"{% endif %}>Log in</a>
-          <a href="{% url 'register' %}" class="btn btn-primary" {% if current == "register" %}aria-current="page"{% endif %}>Create account</a>
-        </div>
+        {# Guest (DESIGN.md "Layout fix" (ঘ)): outline "Log In", full-colour "Create Account". On the 72px rail they become icon buttons. #}
+        <a href="{% url 'login' %}" class="btn sidebar-btn-outline is-drawer-close:btn-square is-drawer-close:tooltip is-drawer-close:tooltip-right"
+           data-tip="Log In" aria-label="Log In" {% if current == "login" %}aria-current="page"{% endif %}>
+          <i class="bi bi-box-arrow-in-right is-drawer-open:hidden" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Log In</span>
+        </a>
+        <a href="{% url 'register' %}" class="btn btn-primary is-drawer-close:btn-square is-drawer-close:tooltip is-drawer-close:tooltip-right"
+           data-tip="Create Account" aria-label="Create Account" {% if current == "register" %}aria-current="page"{% endif %}>
+          <i class="bi bi-person-plus is-drawer-open:hidden" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Create Account</span>
+        </a>
       {% endif %}
     </div>
   </nav>

@@ -214,7 +214,8 @@
 }
 .app-sidebar :focus-visible { outline-color: var(--sidebar-text); }  /* Primary is only 2.66:1 on the navy (U.9) */
 
-.sidebar-brand { position: relative; min-height: 80px; padding: 34px 0 0 28px; }
+/* Layout fix (ঘ): a thin line under the brand row, 20px below the logo; the menu 24px under it (was 44px from the logo). */
+.sidebar-brand { position: relative; min-height: 80px; padding: 34px 0 20px 28px; border-bottom: 1px solid var(--sidebar-line); }
 .sidebar-logo { flex: none; width: 39px; height: 46px; }
 .logo-stop-left-top { stop-color: var(--logo-left-top); }
 .logo-stop-left-bottom { stop-color: var(--logo-left-bottom); }
@@ -225,7 +226,7 @@
 .sidebar-tagline { margin-top: 3px; font-size: 13px; line-height: 18px; color: var(--sidebar-tagline); }
 .sidebar-collapse { position: absolute; top: 35px; right: 0; color: var(--sidebar-icon); }
 
-.sidebar-menu { display: flex; flex-direction: column; margin-top: 44px; padding: 0 18px 0 17px; }
+.sidebar-menu { display: flex; flex-direction: column; margin-top: 24px; padding: 0 18px 0 17px; }
 .nav-link {   /* 51px high, 10px corners, icon 21px from the pill edge, 25px to the text */
   display: flex; align-items: center; gap: 25px;
   min-height: 51px; padding: 0 0 0 21px;
@@ -255,13 +256,23 @@
   border-radius: var(--radius-field); font-size: 17px; color: var(--sidebar-logout); cursor: pointer;
 }
 .sidebar-logout:hover { color: var(--sidebar-strong); }
+/* Guest (Layout fix (ঘ)): two full-width buttons, one under the other (16px sides = the reference's 24px of 339px) */
+.sidebar-guest { flex-direction: column; align-items: stretch; gap: 12px; padding: 24px 16px; }
+.sidebar-btn-outline {
+  border: 1px solid var(--sidebar-strong); background: transparent; color: var(--sidebar-strong); box-shadow: none;
+}
+.sidebar-btn-outline:hover { border-color: var(--sidebar-strong); background: var(--nav-active); }
 
 /* Collapsed rail (desktop, checkbox not checked): 72px, icons in the middle (sizes from the old rail). */
-.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-brand { display: flex; justify-content: center; min-height: 0; padding: 16px 0 0; }
+.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-brand { display: flex; justify-content: center; min-height: 0; padding: 16px 0; }
 .drawer-toggle:not(:checked) ~ .drawer-side .sidebar-collapse { position: static; }
 .drawer-toggle:not(:checked) ~ .drawer-side .sidebar-menu { margin-top: 16px; padding: 0 8px; }
 .drawer-toggle:not(:checked) ~ .drawer-side .nav-link { justify-content: center; padding: 0; }
 .drawer-toggle:not(:checked) ~ .drawer-side .sidebar-user { justify-content: center; padding: 12px 0; }
+.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-guest { align-items: center; padding: 16px 0; }
+.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-guest .btn { width: 2.75rem; }   /* 44 x 44 icon buttons */
+/* .sidebar-avatar's own display (unlayered) beat the is-drawer-close:hidden utility, so the avatar crowded the rail */
+.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-avatar { display: none; }
 
 /* ---- Page: blob behind the content, measured padding (U.4-U.5) ---- */
 /* Waves drawn from the mockup's blob (x 880-1530, y 0-300), colours sampled there (DESIGN.md U.3). Like the sidebar
