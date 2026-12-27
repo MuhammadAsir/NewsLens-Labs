@@ -425,5 +425,5 @@ details > summary { cursor: pointer; padding-block: 0.625rem; font-weight: 500; 
 /* Tables (U.5): header and lines from the mockup. Unlayered, so it wins over the bg-base-200 class on <thead>. */
 .table thead { background: var(--table-head); }
 .table :where(thead tr, tbody tr:not(:last-child)) { border-color: var(--table-line); }
-/* A link in a table cell: 44px to tap (24px line + 10px above and below), the row stays as high (U.10). */
-.cell-link { display: inline-block; padding-block: 10px; margin-block: -10px; }
+/* A link in a table cell: 44px to tap (23.8px line + 10px above and below, at least 44), the row stays as high (U.10). */
+.cell-link { display: inline-block; min-height: 44px; padding-block: 10px; margin-block: -10px; }
