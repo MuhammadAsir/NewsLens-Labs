@@ -1,51 +1,54 @@
 {% extends "base.html" %}
 {% block title %}Batch CSV - Bangla NewsLens{% endblock %}
 {% block content %}
-  <section class="page-head">
-    <p class="page-pill"><i class="bi bi-database" aria-hidden="true"></i>Batch CSV</p>
-    <h1>Batch <span class="h1-accent">CSV</span></h1>
-    <p class="text-muted">Classify many articles at once from a CSV file</p>
-  </section>
+  {# One centred 760px column (DESIGN.md "Layout fix" (খ)) #}
+  <div class="page-column">
+    <section class="page-head page-head-center">
+      <p class="page-pill"><i class="bi bi-database" aria-hidden="true"></i>Batch CSV</p>
+      <h1>Batch <span class="h1-accent">CSV</span></h1>
+      <p class="text-muted">Classify many articles at once from a CSV file</p>
+    </section>
 
-  <div class="card card-shadow max-w-xl border border-base-300 bg-base-100">
-    <div class="card-body">
-      <form method="post" enctype="multipart/form-data" class="form-fields">
-        {% csrf_token %}
-        {% include "partials/form_fields.html" %}
-        <button type="submit" class="btn btn-primary mt-2">Classify file</button>
-      </form>
-    </div>
-  </div>
-
-  <h2 class="mt-10">Recent jobs</h2>
-  {% if jobs %}
-    <div class="card card-shadow mt-4 border border-base-300 bg-base-100">
-      <div class="overflow-x-auto">
-        <table class="table">
-          <thead>
-            <tr>
-              <th scope="col">File</th>
-              <th scope="col">Date</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="text-right">Rows</th>
-              <th scope="col" class="text-right">Errors</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for job in jobs %}
-              <tr>
-                <td class="whitespace-nowrap"><a class="link cell-link" href="{% url 'batch_detail' job.pk %}">{{ job.filename|truncatechars:60 }}</a></td>
-                <td class="whitespace-nowrap tabular-nums">{{ job.created_at|date:"j M Y, H:i" }}</td>
-                <td>{% include "partials/batch_status.html" %}</td>
-                <td class="text-right tabular-nums">{{ job.total_rows }}</td>
-                <td class="text-right tabular-nums">{{ job.error_rows }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+    <div class="card card-shadow border border-base-300 bg-base-100">
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" class="form-fields">
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <button type="submit" class="btn btn-primary mt-2">Classify file</button>
+        </form>
       </div>
     </div>
-  {% else %}
-    <p class="mt-4">You have not uploaded a file yet.</p>
-  {% endif %}
+
+    <h2 class="mt-10">Recent jobs</h2>
+    {% if jobs %}
+      <div class="card card-shadow mt-4 border border-base-300 bg-base-100">
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">File</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-right">Rows</th>
+                <th scope="col" class="text-right">Errors</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for job in jobs %}
+                <tr>
+                  <td class="whitespace-nowrap"><a class="link cell-link" href="{% url 'batch_detail' job.pk %}">{{ job.filename|truncatechars:60 }}</a></td>
+                  <td class="whitespace-nowrap tabular-nums">{{ job.created_at|date:"j M Y, H:i" }}</td>
+                  <td>{% include "partials/batch_status.html" %}</td>
+                  <td class="text-right tabular-nums">{{ job.total_rows }}</td>
+                  <td class="text-right tabular-nums">{{ job.error_rows }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+      <p class="mt-4">You have not uploaded a file yet.</p>
+    {% endif %}
+  </div>
 {% endblock %}

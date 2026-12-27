@@ -610,3 +610,44 @@ Data Story ছবির হুবহু; Model Card আর Fresh-data একই 
 - card লম্বা হয়েছে: টিমের লেখার জায়গা (Dataset Overview, Class Distribution) আর "Show the numbers" (Category Balance, Class Distribution), যা আগের নিয়মে বাধ্যতামূলক; তাই দুই কলামের নিচের card ছবির চেয়ে নিচে শুরু হয়।
 - stat card এর বড় সংখ্যা ছবির চেয়ে নিচু দেখায় (26px, প্রস্থে মেলানো; উচ্চতায় মেলালে ~31px আর লেখা ছবির চেয়ে চওড়া)। মালিকের সিদ্ধান্ত দরকার।
 - ওপরের search bar বাদ, তাই সব কিছু ~77px ওপরে (U.৪); sidebar এ guest বা login অনুযায়ী মেনু।
+
+---
+
+## Layout fix (ডিসেম্বর ২০২৬)
+
+**মালিকের নির্দেশ (২০২৬-১২-২৮):** তিনটা বিন্যাসের বদল, branch `ui-layout`। Reference ছবি `ui_reference/layout_reference.png` (1920 × 894, repo র বাইরে, commit হয় না) **শুধু বিন্যাসের নমুনা**: তার লোগো, নাম, মেঘ, লেখা, রং, ব্যানার ("Get exclusive …"), "?" বোতাম, voice/attach/model আইকন, "RECENT" তালিকা কিছুই আনা হয় না। রং, font আর মাপ শুধু বিদ্যমান token (U.১–U.১১) থেকে; নতুন রং বা হেক্স নয়। গাঢ় নেভি sidebar আর mockup এর রং বহাল। এই অংশ আর U.১০ এ অমিল হলে এই অংশ জেতে।
+
+**Reference থেকে মাপা অনুপাত (Pillow):** মূল অংশ x 339–1905; লেখার বাক্স x 522–1722 (1200px, পর্দার ৬২%)। Sidebar 339px: ওপরের সারির নিচে 1px রেখা (y 100), নিচের অংশের ওপরে 1px রেখা (y 714); বোতাম পাশে 24px ফাঁক রেখে পূর্ণ প্রস্থ, 58px উঁচু, মাঝে 13px, রেখা থেকে 26px, নিচে 24px।
+
+**(ক) Home: কেন্দ্রে হিরো (`.hero`)**
+- ক্রম: H1 (শেষ শব্দ `.h1-accent`, U.৭ এর মাপা রং; মালিকের লেখা "Primary" বলতে এই নীল ধরা হলো, কারণ U.৭ এ H1 এর শেষ শব্দ Primary নয়, ছবির মান), বর্ণনা, লেখার বাক্স, তার নিচে কেন্দ্রে tab "Single article | CSV batch", তার নিচে কেন্দ্রে নোটের pill (লেখা হুবহু)। H1 আর বর্ণনা কেন্দ্র-সারিবদ্ধ; বাক্সের ভেতরের লেখা বাঁয়ে।
+- **Home এর page pill বাদ** (ছবির হিরোতে নেই)। অন্য কোনো পাতার pill সরে না।
+- প্রস্থ: পুরো হিরো সর্বোচ্চ **760px** (মালিকের মান; reference এ পর্দার ৬২%), মাঝখানে (`margin-inline: auto`)। ছোট পর্দায় পুরো প্রস্থ, মূল অংশের আগের ফাঁক (16/24px) রেখে।
+- উল্লম্ব: `drawer-content` এখন `min-height: 100dvh` (আগে `100vh`; মোবাইলে ঠিকানার পট্টি সরলে লাফায় না, সব পাতায়)। Home এ `main` flex কলাম (`.app-main:has(> .hero)`), হিরো `flex: 1`, তার ওপরে আর নিচে দুটো ফাঁকা flex অংশ **৩ : ৪** অনুপাতে (reference: ওপরে ~১৫%, নিচে ~২০%)। কোনো JS বা px এর হিসাব নেই; লেখা লম্বা হলে ফাঁক শূন্যে নামে আর পাতা স্বাভাবিকভাবে নিচে বাড়ে।
+- শব্দ গণনা আর তীর বোতাম আগের মতো বাক্সের ভেতরের নিচের সারিতে; Enter, Shift+Enter, aria, ত্রুটি বার্তা, Classifying… সব বহাল।
+- Blob: অবস্থান আর রং বহাল। কেন্দ্রে আসা লেখা blob এর ওপর পড়ে কিনা ৩৬০/৭৬৮/১০২৪/১৪৪০px এ আবার মাপা হবে (U.৯ এর পদ্ধতি)। ৪.৫ এর নিচে নামলে blob সরানো বা হালকা করা হবে, আর এখানে লেখা হবে।
+
+**(খ) Batch CSV: মাঝখানের কলাম (`.page-column`)**
+- pill, H1, বর্ণনা, upload card আর "Recent jobs" (শিরোনাম + table) একটা 760px কলামে, মাঝখানে। মাথা (pill + H1 + বর্ণনা) কেন্দ্র-সারিবদ্ধ (`.page-head-center`); card এর ভেতর, "Recent jobs" শিরোনাম আর table আগের মতো বাঁয়ে।
+- Batch job এর পাতা (`batch_detail`) বদলায় না: table বড়, তাই আগের চওড়া লেআউট।
+- **ফাইল বাছাইয়ের বোতাম:** আসল `<input type="file">` থাকে (name, `accept=".csv"`, required, ফর্ম জমা, JS নেই)। Input নিজে আর বাক্স নয় (border আর পটভূমি নেই); তার `::file-selector-button` একটা দ্বিতীয় স্তরের বোতাম: উচ্চতা 44px, কোণ `--radius-field`, 1px Primary border, পটভূমি `--page-pill-bg` (হালকা tint), লেখা Primary 600; hover এ পটভূমি `--stat-blue-bg`। "Classify file" পূর্ণ Primary, তাই দুটো সমান জোরালো নয়। ফাইলের নাম browser নিজে বোতামের পাশে লেখে ("No file chosen" / Firefox এ "No file selected.")। Tab এ input পায়, focus ring আগের মতো 2px Primary, Enter/Space এ ডায়ালগ (browser এর নিজের আচরণ)। daisyUI `file-input` class নয়: form এর widget Python এ (`predictor/forms.py`), তা না ছুঁয়ে `.form-fields input[type="file"]` এ CSS। label, সাহায্যের লেখা আর ত্রুটি বার্তা বহাল।
+
+**(গ) Log in, Create account: মাঝখানে card (`.page-center`)**
+- মাথা (pill + H1 + বর্ণনা) কেন্দ্র-সারিবদ্ধ card এর ওপরে, card সর্বোচ্চ **420px**; দুটো একসাথে অনুভূমিক আর উল্লম্ব মাঝখানে: Home এর একই flex ব্যবস্থা, ওপরে-নিচে ফাঁক **১ : ১**। Form, label, ত্রুটি, autocomplete, বোতাম আর link বহাল। Logout এর নিজের পাতা নেই (U.১০), তাই বদল নেই।
+
+**(ঘ) Sidebar এর বিন্যাস (রং বদলায় না)**
+- **ওপরের সারি:** লোগো + "NewsLens" + তার নিচে "Data Intelligence" বাঁয়ে, collapse বোতাম ডানে একই সারিতে (আগের মতো)। নিচে 1px `--sidebar-line` রেখা, পুরো প্রস্থে: লোগোর নিচ থেকে 20px, রেখা থেকে মেনু 24px (মেনুর অবস্থান প্রায় আগের মতোই থাকে: আগে লোগো থেকে 44px)।
+- **মেনু:** বিদ্যমান item আর ক্রম, সক্রিয় pill আগের মতো। কোনো "RECENT" বা নতুন অংশ নয়।
+- **নিচের অংশ:** ওপরে 1px `--sidebar-line` রেখা (আগে থেকে আছে)। অতিথি: দুটো পূর্ণ-প্রস্থ বোতাম, ওপর-নিচে, মাঝে 12px, পাশে 16px (reference এর 24px ÷ 339 × 222), ওপর-নিচে 24px:
+  - **"Log In"**: outline, স্বচ্ছ পটভূমি, 1px `--sidebar-strong` (সাদা) border আর লেখা; hover এ পটভূমি `--nav-active`।
+  - **"Create Account"**: `btn-primary` (Primary পটভূমি, সাদা লেখা)।
+  - লেখা মালিকের দেওয়া ("Log In", "Create Account"; আগে "Log in", "Create account")। উচ্চতা 44px (btn)। Reference এর 58px নয়, কারণ বাকি সব বোতাম 44px।
+  - লগইন করা: বিদ্যমান ব্যবহারকারী কার্ড (avatar, নাম, role, logout), বদল নেই।
+- **Collapse (72px rail):** অতিথির বোতাম দুটো লুকায় না, 44 × 44 icon বোতাম হয় (Log In `bi-box-arrow-in-right`, Create Account `bi-person-plus`), লেখা `sr-only`, `aria-label` আর tooltip আছে। খোলা অবস্থায় icon লুকানো (reference এর মতো শুধু লেখা)।
+- ছোট পর্দার drawer, Esc, কীবোর্ড, `aria-current` বহাল।
+
+**কাজের পরে মাপা ফল আর বদল**
+- **Blob সরানো হয়েছে (রং একই, শুধু অবস্থান):** লেখা মাঝখানে আসার পর ১৪৪০px এ Home এর "on." 3.63 আর বর্ণনা 3.88, ১০২৪px এ বর্ণনা 4.25, Create account এর "Email is optional" 4.32 মাপা গেল। হালকা করা যায়নি: Neutral 600 এর সাধারণ পটভূমিতেই মান 4.55, তাই নিচে নামার জায়গা নেই। ≥1024px এ blob এখন মাঝখানের কলামের ডান কিনারা থেকে শুরু হয়: Home আর Batch এ `max(648px, 50% + 390px)`, Log in/Create account এ `max(648px, 50% + 220px)` (মূল অংশের মাঝখান হলো `drawer-content` এর ৫০% + 10px, কারণ padding বাঁয়ে 43px আর ডানে 23px)। ১০২৪px এ Home আর Batch এর কলাম পুরো জায়গা নেয়, তাই সেখানে blob দেখা যায় না। পরে মাপা: blob এর ওপর কোনো লেখা ৪.৫ এর নিচে নেই; ৩৬০ আর ৭৬৮px এ blob এর ওপর শুধু header এর "NewsLens" (7.68 / 17.06)। আগে থেকেই ৪.৫ এর নিচে থাকা দুটো (blob এর কারণে নয়, বদলানো হয়নি): Home এর নোটের pill 4.30, "Done" badge 2.54।
+- **মাঝখানে থাকার মাপ (ui_check, chromium + firefox):** ১০২৪ আর ১৪৪০px এ Home এর বাক্স, Batch এর card, Log in আর Create account এর card, আর প্রতিটার H1 এর কেন্দ্র মূল অংশের কেন্দ্র থেকে **0.0px** দূরে (sidebar খোলা বা rail, দুই অবস্থাতেই)। পাতার কেন্দ্র মানে `<main>` এর padding ছাড়া অংশ; sidebar বাদ, তাই জানালার কেন্দ্র থেকে sidebar এর অর্ধেক ডানে।
+- **ফাইল বোতাম:** chromium আর firefox এ দেখতে একই (44px, Primary border আর লেখা, tint পটভূমি, Tab এ 2px focus ring)। তফাত শুধু browser এর নিজের লেখায় ("Choose File" / "No file chosen" বনাম "Browse…" / "No file selected.")। Contrast: tint এ Primary 5.68, hover এ 5.36, সাদায় border 6.29।
+- **Rail:** অতিথির icon বোতাম 44 × 44 (`.btn-square` এর মাপ `is-drawer-close:` variant এ আসে না, তাই rail এ `width: 2.75rem` আলাদা করে)। লগইন করা ব্যবহারকারীর avatar rail এ লুকানোর কথা ছিল (`is-drawer-close:hidden`), কিন্তু `.sidebar-avatar` এর নিজের `display: grid` (layer এর বাইরে) জিতে যাচ্ছিল, তাই 72px এ avatar আর logout গাদাগাদি হচ্ছিল। এখন rail এ শুধু logout (আগে থেকে থাকা ভুল, এই ধাপে ঠিক করা)।

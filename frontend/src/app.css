@@ -185,6 +185,14 @@
   background: var(--page-pill-bg); color: var(--page-pill-text); font-size: 14px; line-height: 1;
 }
 .page-pill .bi { font-size: 18px; line-height: 1; color: var(--page-pill-icon); }
+/* Layout fix: a centred column (Batch CSV) and a centred page head inside it */
+.page-column { max-width: 760px; margin-inline: auto; }
+.page-head-center { margin-inline: auto; text-align: center; }
+.page-head-center > p:not(.page-pill) { margin-inline: auto; }
+/* Log in and Create account (Layout fix (গ)): a 420px card in the middle, the same spare height above and below */
+.page-center { flex: 1; display: flex; flex-direction: column; }
+.page-center::before, .page-center::after { content: ""; flex: 1; }
+.page-center-inner { width: 100%; max-width: 420px; margin-inline: auto; }
 
 :focus-visible { outline: 2px solid var(--color-info); outline-offset: 2px; }
 .link { color: var(--color-info); }   /* §3: info is the link colour */
@@ -206,7 +214,8 @@
 }
 .app-sidebar :focus-visible { outline-color: var(--sidebar-text); }  /* Primary is only 2.66:1 on the navy (U.9) */
 
-.sidebar-brand { position: relative; min-height: 80px; padding: 34px 0 0 28px; }
+/* Layout fix (ঘ): a thin line under the brand row, 20px below the logo; the menu 24px under it (was 44px from the logo). */
+.sidebar-brand { position: relative; min-height: 80px; padding: 34px 0 20px 28px; border-bottom: 1px solid var(--sidebar-line); }
 .sidebar-logo { flex: none; width: 39px; height: 46px; }
 .logo-stop-left-top { stop-color: var(--logo-left-top); }
 .logo-stop-left-bottom { stop-color: var(--logo-left-bottom); }
@@ -217,7 +226,7 @@
 .sidebar-tagline { margin-top: 3px; font-size: 13px; line-height: 18px; color: var(--sidebar-tagline); }
 .sidebar-collapse { position: absolute; top: 35px; right: 0; color: var(--sidebar-icon); }
 
-.sidebar-menu { display: flex; flex-direction: column; margin-top: 44px; padding: 0 18px 0 17px; }
+.sidebar-menu { display: flex; flex-direction: column; margin-top: 24px; padding: 0 18px 0 17px; }
 .nav-link {   /* 51px high, 10px corners, icon 21px from the pill edge, 25px to the text */
   display: flex; align-items: center; gap: 25px;
   min-height: 51px; padding: 0 0 0 21px;
@@ -247,13 +256,23 @@
   border-radius: var(--radius-field); font-size: 17px; color: var(--sidebar-logout); cursor: pointer;
 }
 .sidebar-logout:hover { color: var(--sidebar-strong); }
+/* Guest (Layout fix (ঘ)): two full-width buttons, one under the other (16px sides = the reference's 24px of 339px) */
+.sidebar-guest { flex-direction: column; align-items: stretch; gap: 12px; padding: 24px 16px; }
+.sidebar-btn-outline {
+  border: 1px solid var(--sidebar-strong); background: transparent; color: var(--sidebar-strong); box-shadow: none;
+}
+.sidebar-btn-outline:hover { border-color: var(--sidebar-strong); background: var(--nav-active); }
 
 /* Collapsed rail (desktop, checkbox not checked): 72px, icons in the middle (sizes from the old rail). */
-.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-brand { display: flex; justify-content: center; min-height: 0; padding: 16px 0 0; }
+.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-brand { display: flex; justify-content: center; min-height: 0; padding: 16px 0; }
 .drawer-toggle:not(:checked) ~ .drawer-side .sidebar-collapse { position: static; }
 .drawer-toggle:not(:checked) ~ .drawer-side .sidebar-menu { margin-top: 16px; padding: 0 8px; }
 .drawer-toggle:not(:checked) ~ .drawer-side .nav-link { justify-content: center; padding: 0; }
 .drawer-toggle:not(:checked) ~ .drawer-side .sidebar-user { justify-content: center; padding: 12px 0; }
+.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-guest { align-items: center; padding: 16px 0; }
+.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-guest .btn { width: 2.75rem; }   /* 44 x 44 icon buttons */
+/* .sidebar-avatar's own display (unlayered) beat the is-drawer-close:hidden utility, so the avatar crowded the rail */
+.drawer-toggle:not(:checked) ~ .drawer-side .sidebar-avatar { display: none; }
 
 /* ---- Page: blob behind the content, measured padding (U.4-U.5) ---- */
 /* Waves drawn from the mockup's blob (x 880-1530, y 0-300), colours sampled there (DESIGN.md U.3). Like the sidebar
@@ -275,6 +294,11 @@
    648px to the content's left edge (x 880 - 232 in the mockup). On a narrow desktop its left part is cut off. */
 @media (min-width: 1024px) {
   .page-blob { left: max(648px, calc(100% - 650px)); width: auto; }
+  /* Layout fix: on a page with a centred 760px column the text sits where the blob was, and Neutral 600 text is
+     below 4.5 on any blob colour. So there the blob starts at the column's right edge: the content's middle is
+     50% + 10px of this box (43px left, 23px right padding), plus half the column, 380px. Narrower: no blob. */
+  .drawer-content:has(.hero, .page-column) .page-blob { left: max(648px, calc(50% + 390px)); }
+  .drawer-content:has(.page-center) .page-blob { left: max(648px, calc(50% + 220px)); }  /* 420px card: half is 210px */
 }
 .drawer-content > header, .drawer-content > main { position: relative; z-index: 1; }
 @media (min-width: 1024px) {
@@ -303,7 +327,7 @@
 /* Django forms rendered with partials/form_fields.html inside .form-fields */
 .form-fields > div { margin-bottom: 1rem; }
 .form-fields label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
-.form-fields input:not([type="hidden"]):not([type="checkbox"]) {
+.form-fields input:not([type="hidden"]):not([type="checkbox"]):not([type="file"]) {
   width: 100%; min-height: 2.75rem; padding: 0 0.875rem;
   background: var(--color-base-100); border: 1px solid var(--color-base-300);
   border-radius: var(--radius-field);
@@ -314,6 +338,20 @@
   border-radius: var(--radius-field);
 }
 .form-fields input[aria-invalid="true"], .form-fields textarea[aria-invalid="true"] { border-color: var(--color-error); }
+/* File input (Layout fix (খ)): the real <input type="file">, no box of its own; its button is a second-level button
+   (Primary outline on a light tint), so "Classify file" stays the one full-colour button. The browser writes the
+   chosen file's name (or "No file chosen") next to it. */
+.form-fields input[type="file"] {
+  display: block; width: 100%; min-height: 2.75rem; border-radius: var(--radius-field);
+  font-size: 14px; color: var(--color-base-content); cursor: pointer;
+}
+.form-fields input[type="file"]::file-selector-button {
+  min-height: 2.75rem; margin-right: 12px; padding: 0 16px;
+  border: 1px solid var(--color-primary); border-radius: var(--radius-field);
+  background: var(--page-pill-bg); color: var(--color-primary); font: inherit; font-weight: 600; cursor: pointer;
+}
+.form-fields input[type="file"]:hover::file-selector-button { background: var(--stat-blue-bg); }
+.form-fields input[type="file"][aria-invalid="true"]::file-selector-button { border-color: var(--color-error); }
 .form-fields .helptext { display: block; color: var(--muted); font-size: 0.875rem; margin-top: 0.25rem; }
 .form-fields .helptext ul { list-style: disc; padding-left: 1.25rem; }
 .errorlist { color: var(--color-error); font-size: 0.875rem; margin-top: 0.25rem; }
@@ -321,7 +359,16 @@
 
 /* ---- Step 10: Home, Result (newspaper) and Flip. Values from DESIGN.md "ধাপ ১০". ---- */
 
-/* Home */
+/* Home: the centred hero (DESIGN.md "Layout fix" (ক)). main becomes a flex column on this page only; two empty
+   flex parts share the spare height 3 : 4 above and below. With little room they shrink to 0 and the page grows. */
+.app-main:has(> .hero, > .page-center) { display: flex; flex-direction: column; }
+.hero { flex: 1; display: flex; flex-direction: column; }
+.hero::before { content: ""; flex: 3; }
+.hero::after { content: ""; flex: 4; }
+.hero-inner { width: 100%; max-width: 760px; margin-inline: auto; text-align: center; }
+.hero-inner > p { margin-inline: auto; }
+.hero-form { margin-top: 22px; text-align: left; }    /* 22px: the page head's gap (U.10) */
+.hero-below { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 24px; }
 .hero-title { text-wrap: balance; }  /* size from h1 (U.2) */
 .article-box {  /* the U1 card (U.5, U.10): 12px corners, --card-border; the shadow comes from .card-shadow */
   background: var(--color-base-100); border: 1px solid var(--card-border);
