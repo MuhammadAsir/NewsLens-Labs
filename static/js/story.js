@@ -4,11 +4,10 @@
   const theme = window.newslensPlotly;
   if (!window.Plotly || !theme) return;  // the "could not load" text stays in each chart box
 
-  const CONFIG = { displayModeBar: false, responsive: true };
   const fmt = (n) => n.toLocaleString("en-US");
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const box = (name) => document.querySelector(`[data-chart="${name}"]`);
-  const layout = (extra) => theme.layout(Object.assign({ dragmode: false, hovermode: "closest" }, extra));
+  const layout = (extra) => theme.layout(extra);  // dragmode off, colours and fonts: plotly_theme.js
   const LEGEND_ON_TOP = { orientation: "h", x: 0, xanchor: "left", y: 1.02, yanchor: "bottom" };  // never over the axis labels
 
   function draw(name, traces, extra) {
@@ -16,7 +15,7 @@
     if (!el) return;
     const fallback = el.querySelector(".story-chart-fallback");
     if (fallback) fallback.remove();
-    Plotly.react(el, traces, layout(extra), CONFIG);
+    Plotly.react(el, traces, layout(extra), theme.config);
   }
 
   async function load(name, query) {
@@ -38,18 +37,43 @@
   const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
   const mix = (from, to, t) => from.map((v, i) => Math.round(v + (to[i] - v) * t));  // same sRGB blend as the colour scale
 
-  // --- 2. Category balance: 100% stacked bars, one segment per category ---
+  // --- Category Balance: all splits together, a donut. The numbers come added up from the server (json_script). ---
+  function categoryBalance() {
+    const data = document.getElementById("category-balance-data");
+    if (!box("category-balance") || !data) return;
+    const d = JSON.parse(data.textContent);
+    const rows = d.categories.slice().reverse();  // the legend's order, clockwise from 12 o'clock (as in the mockup)
+    draw("category-balance", [{
+      type: "pie", hole: 0.727, sort: false, direction: "clockwise", rotation: 0, textinfo: "none",
+      labels: rows.map((r) => r.category), values: rows.map((r) => r.count),
+      customdata: rows.map((r) => [fmt(r.count), r.percent]),
+      marker: { colors: rows.map((r) => theme.categoryColor(r.category)) },
+      hovertemplate: "%{label}: %{customdata[0][0]} articles (%{customdata[0][1]}%)<extra></extra>",
+    }], {
+      showlegend: false, margin: { t: 0, r: 0, b: 0, l: 0 },
+      annotations: [  // the real total in the middle, not the mockup's "~25% per class"
+        { text: fmt(d.articles), x: 0.5, y: 0.56, xref: "paper", yref: "paper", showarrow: false,
+          font: { size: 23, weight: 600, color: theme.token("--color-base-content") } },
+        { text: "articles", x: 0.5, y: 0.38, xref: "paper", yref: "paper", showarrow: false,
+          font: { size: 14, color: theme.token("--muted") } },
+      ],
+    });
+  }
+
+  // --- 2. Class Distribution: 100% stacked bars, one segment per category (mockup sizes, DESIGN.md U.11) ---
   function categoryCounts(d) {
     const splits = d.rows.map((r) => cap(r.split));
+    const small = { size: 10 };
     const traces = d.categories.map((cat, i) => ({
       type: "bar", name: cat, x: splits, y: d.rows.map((r) => r.percent[i]),
       customdata: d.rows.map((r) => fmt(r.counts[i])),
       marker: { color: theme.categoryColor(cat) },
       hovertemplate: `%{x}<br>${cat}: %{y}% (%{customdata} articles)<extra></extra>`,
     }));
-    draw("category-counts", traces, {
-      barmode: "stack", legend: LEGEND_ON_TOP,
-      yaxis: { range: [0, 100], ticksuffix: "%", title: { text: "Share of articles" } },
+    draw("category-counts", traces, {  // the legend is in the card's head (HTML)
+      barmode: "stack", bargap: 0.28, showlegend: false, margin: { t: 17, r: 0, b: 28, l: 49 },
+      xaxis: { tickfont: small },
+      yaxis: { range: [0, 100], tickvals: [0, 25, 50, 75, 100], ticksuffix: "%", tickfont: small },
     });
   }
 
@@ -204,4 +228,5 @@
   Object.entries(CHARTS).forEach(([name, drawChart]) => {
     if (box(name)) load(name).then(drawChart).catch(() => {});
   });
+  categoryBalance();
 })();
