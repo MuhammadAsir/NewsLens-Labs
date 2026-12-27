@@ -603,3 +603,10 @@ Data Story ছবির হুবহু; Model Card আর Fresh-data একই 
 
 **৪.৫ এর নিচে (হিসাব, বদলানো হয়নি):** পরিবর্তনের % `--change-text` / সাদা 2.84, / সবুজ tint 2.47–2.66; caption `--muted` / stat tint 3.99–4.20 (U.৯); Quick Info এর টিক `--quick-check` / সাদা 2.43 (icon, ≥ 3 দরকার); সবুজ stat icon / ব্যাজ 2.04 (U.৯)। ওপরে: "View Details" 6.37, card icon 5.50, লেখা Neutral 900 / সাদা 17.85, / table header 16.23।
 **ঝুঁকি:** 10–11px লেখা (Class Distribution এর legend আর অক্ষ, stat caption, Quick Info এর মান) ছবির মাপ, U.২ এর caption 12px এর চেয়ে ছোট; মালিকের সিদ্ধান্ত দরকার।
+
+**ছবির সাথে পাশাপাশি তুলনা (1520px, chromium, ২০২৬-১২-২৭):** U.৬ এর ভুয়া অংশ বাদ ছাড়া যা আলাদা, আর কেন:
+- সংখ্যা আসল: Original Samples 62,300 আর After Cleaning 61,774 (সব split, ছবিতে শুধু train), পরিবর্তন −0.8%; ডোনাটের ভাগ প্রায় সমান (~১৪% করে, ছবির ভাগ বানানো); Class Distribution এর bar এর ভাগও প্রায় সমান।
+- ডোনাটের কেন্দ্রে "61,774 articles" (ছবির "~25% per class (avg)" মিথ্যা)।
+- card লম্বা হয়েছে: টিমের লেখার জায়গা (Dataset Overview, Class Distribution) আর "Show the numbers" (Category Balance, Class Distribution), যা আগের নিয়মে বাধ্যতামূলক; তাই দুই কলামের নিচের card ছবির চেয়ে নিচে শুরু হয়।
+- stat card এর বড় সংখ্যা ছবির চেয়ে নিচু দেখায় (26px, প্রস্থে মেলানো; উচ্চতায় মেলালে ~31px আর লেখা ছবির চেয়ে চওড়া)। মালিকের সিদ্ধান্ত দরকার।
+- ওপরের search bar বাদ, তাই সব কিছু ~77px ওপরে (U.৪); sidebar এ guest বা login অনুযায়ী মেনু।
