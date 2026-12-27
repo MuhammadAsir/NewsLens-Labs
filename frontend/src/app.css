@@ -167,7 +167,7 @@
 
 /* Page head (U.10): pill, H1, lead line, no margins between them. 605px = where the blob starts (648px) minus the
    43px left padding, so the H1's blue last word never sits on the blob (only 2.03 there, U.9). */
-.page-head { max-width: 605px; }
+.page-head { max-width: 605px; margin-bottom: 22px; }  /* 22px to the first card (U.10) */
 .page-pill {  /* 119 x 32 for "Data Story" in the mockup; insides measured there (U.10) */
   display: inline-flex; align-items: center; gap: 9px;
   min-height: 32px; padding: 0 12px 0 8px;
@@ -286,9 +286,6 @@
   padding: 0.125rem 0.625rem; border-radius: 9999px;
   background: var(--pill-bg); font-size: 14px;  /* muted text on pill-bg: 4.30, see DESIGN.md U.9 */
 }
-/* The old --glow is gone (the page blob, U.5, is behind every page now), so the hero no longer bleeds to the edges:
-   its -mx/px classes cancelled out anyway, and -24px overflowed the new 23px right padding by 1px. */
-.hero-glow { background: none; margin-inline: 0; padding-inline: 0; }
 
 /* Django messages: icon + text + 4px line on the left. */
 .message { border-inline-start: 4px solid var(--color-base-content); }
@@ -316,9 +313,9 @@
 
 /* Home */
 .hero-title { text-wrap: balance; }  /* size from h1 (U.2) */
-.article-box {
-  background: var(--color-base-100); border: 1px solid var(--color-base-300);
-  border-radius: 20px; padding: 24px;
+.article-box {  /* the U1 card (U.5, U.10): 12px corners, --card-border; the shadow comes from .card-shadow */
+  background: var(--color-base-100); border: 1px solid var(--card-border);
+  border-radius: var(--radius-box); padding: 24px;
 }
 .article-box:focus-within { outline: 2px solid var(--color-info); outline-offset: 2px; }  /* the box carries the ring */
 .article-box:has(textarea[aria-invalid="true"]) { border-color: var(--color-error); }

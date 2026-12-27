@@ -514,7 +514,7 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - §৫ drawer: সাদা পটভূমি, ডানে border, "বাংলা সংবাদ শ্রেণিবিন্যাস", logo নেই, Explore/Predict/Analyst group, বাঁ ৩px হলুদ দাগ, 264px → U.৪, U.৫। যা থাকে: checkbox drawer, `lg:drawer-open`, 72px rail, localStorage, Esc, hamburger, `aria-current` server থেকে, `<nav aria-label="Main">`, item ≥ 44px।
 - §৬ card এর ছায়া আর radius, table header base-200, "Gradient শুধু Home hero তে `--glow`" → U.৫ (blob সব পাতায়)।
 - ধাপ ১০ এর newspaper চেহারা (masthead, serif headline): U2+ এ নতুন চেহারায় আসবে; ততদিন পুরনো class থাকে কিন্তু নতুন font আর রঙে।
-- Home hero এর কিনারা পর্যন্ত টানা (`-mx-4 px-4 sm:-mx-6 sm:px-6`): glow নেই, তাই `.hero-glow` এ margin আর padding শূন্য (নতুন ডানের 23px এ −24px বেরিয়ে আড়াআড়ি scroll হতো)।
+- Home hero এর কিনারা পর্যন্ত টানা (`-mx-4 px-4 sm:-mx-6 sm:px-6`): glow নেই, তাই `.hero-glow` এ margin আর padding শূন্য (নতুন ডানের 23px এ −24px বেরিয়ে আড়াআড়ি scroll হতো)। U2 তে `.hero-glow` পুরোপুরি বাদ, Home এ এখন `.page-head` (U.১০)।
 - Sidebar এর collapse বোতাম (72px rail) থাকে, ছবিতে নেই: brand এর ডানে, sidebar এর ডান কিনারায়।
 
 ### U.৯ Contrast (WCAG, Python দিয়ে মাপা; কোনো রং বদলানো হয়নি, মালিক সিদ্ধান্ত নেবে)
@@ -533,6 +533,7 @@ Data Story আর Model Card বাদে বাকি পাতা একই �
 - pill এর নাম = sidebar এর ওই পাতার নাম আর icon: Home (bi-house), History (bi-clock), Batch CSV (bi-database; job এর পাতায়ও)। যে পাতা sidebar এ নেই: Log in আর Create account এ "Account" (bi-person), 404 আর 500 এ "Error" (bi-exclamation-triangle)।
 - H1 এর শেষ শব্দ `<span class="h1-accent">` (U.৫); H1 এক শব্দের হলে পুরো শব্দ। H1 যখন ব্যবহারকারীর লেখা (Result এর শিরোনাম, job এর ফাইলের নাম), তখন accent নেই।
 - **প্রস্থ:** `.page-head` সর্বোচ্চ 605px। ≥1024px এ blob এর বাঁ কিনারা মূল অংশের বাঁ থেকে 648px (U.৫), আর মূল অংশের বাঁ ফাঁক 43px, তাই লেখার কলাম 648 − 43 = 605px। এ সীমার কারণ U.৯ এর সতর্কতা: H1 এর শেষ শব্দ blob এর গাঢ় নীলে মাত্র 2.03। ছবিতেও মাথার লেখা blob এর বাঁয়ে শেষ হয় (বর্ণনা x 851, blob 880)। ফলে Home এর লম্বা H1 এখন দুই লাইনে ভাঙে (`text-wrap: balance`)। এটা আমার (Claude) সিদ্ধান্ত, নতুন মাপ নয়, U.৫ এর মাপ থেকে হিসাব।
+- মাথা থেকে প্রথম card 22px (`.page-head` এর নিচে margin): ছবিতে বর্ণনার লাইনের নিচ y 211.4 (cap 190, line-height 32px থেকে হিসাব) থেকে stat card এর ওপরের কিনারা y 233। তাই প্রথম জিনিসের নিজের `mt-*` বাদ।
 - বর্ণনার লাইনের শৈলী (16px, line-height 32px, margin 0) এখন `.page-lead` class এও আছে, যাতে H1 এর পাশে badge থাকলেও (job এর পাতা) একই শৈলী পায়।
 
 **প্রতিটা পাতার লেআউট (এক লাইনে):**
