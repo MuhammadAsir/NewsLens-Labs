@@ -130,6 +130,15 @@
   --stat-green-badge: #C6F1E2;
   --stat-green-icon: #1FBA7C;
 
+  /* Data Story cards (sampled, U.11) */
+  --card-icon: #2A5CEA;
+  --card-link: #1947F8;
+  --change-text: #29AD80;
+  --quick-check: #4CB98F;
+  --quick-wave-light: #E3E4FD;
+  --quick-wave-mid: #C7C0FD;
+  --quick-wave-dark: #AFA1FC;
+
   /* Split dots (sampled) */
   --split-train: #2E6AFC;
   --split-validation: #845EF6;
@@ -407,13 +416,104 @@ details > summary { cursor: pointer; padding-block: 0.625rem; font-weight: 500; 
 .story-text ol { list-style: decimal; padding-left: 1.5rem; }
 .story-text h1, .story-text h2, .story-text h3, .story-text h4 { font-size: 1rem; margin-top: 1rem; }
 
+/* ---- U3 (DESIGN.md U.11): the Data Story dashboard, measured in the mockup at 1536px, 1:1 ---- */
+/* Card: the U.5 card with the mockup's 18px inside. Head: 20px icon, 13px gap, 18px title, 13px to the content. */
+.dash-card {
+  min-width: 0; padding: 18px 18px 19px;
+  background: var(--color-base-100); border: 1px solid var(--card-border);
+  border-radius: var(--radius-box); box-shadow: var(--shadow-card);
+}
+.dash-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 13px; min-height: 24px; margin-bottom: 13px; padding-left: 3px; }
+.dash-card-head > .bi { font-size: 20px; line-height: 1; color: var(--card-icon); }
+.dash-card-head h2 { font-size: 17px; font-weight: 700; line-height: 24px; }  /* by width and ink: 17px 700 (U.11) */
+.dash-card-small > .dash-card-head > .bi { font-size: 18px; }
+.dash-card-small > .dash-card-head h2 { font-size: 13px; font-weight: 700; }   /* "Class Distribution" is smaller */
+.card-link {  /* "View Details ->": 44px to tap, the line stays 24px */
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0 -10px auto;
+  font-size: 12px; font-weight: 600; color: var(--card-link);
+}
+.card-subtitle { margin-top: 24px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.dash-stack { display: flex; flex-direction: column; gap: 19px; }   /* card to card 19px (U.4) */
+.dash-grid { display: grid; gap: 19px; margin-bottom: 19px; }
+.dash-col { display: flex; flex-direction: column; gap: 19px; min-width: 0; }
+@media (min-width: 1280px) {
+  .dash-grid { grid-template-columns: minmax(0, 785fr) minmax(0, 428fr); column-gap: 22px; align-items: start; }
+}
+
+/* Stat cards: 113px high, 76px badge 14px from the left, 19px to the text (U.4, U.11) */
+.stat-row { display: grid; gap: 20px; margin-bottom: 19px; }
+@media (min-width: 768px) {
+  .stat-row { grid-template-columns: minmax(0, 368fr) minmax(0, 410fr) minmax(0, 415fr); }
+  .stat-row-two { grid-template-columns: 1fr 1fr; }
+}
+.stat-card {
+  display: flex; align-items: center; gap: 19px; min-width: 0; min-height: 113px; padding: 8px 16px 8px 14px;
+  background: var(--stat-bg); border: 1px solid var(--stat-border);
+  border-radius: var(--radius-box); box-shadow: var(--shadow-stat);
+}
+.stat-card[data-tone="blue"] { --stat-bg: var(--stat-blue-bg); --stat-badge: var(--stat-blue-badge); --stat-icon: var(--stat-blue-icon); }
+.stat-card[data-tone="violet"] { --stat-bg: linear-gradient(to bottom right, var(--stat-violet-bg), var(--stat-violet-bg-end)); --stat-badge: var(--stat-violet-badge); --stat-icon: var(--stat-violet-icon); }
+.stat-card[data-tone="green"] { --stat-bg: linear-gradient(to bottom right, var(--stat-green-bg), var(--stat-green-bg-end)); --stat-badge: var(--stat-green-badge); --stat-icon: var(--stat-green-icon); }
+.stat-badge {
+  flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 9999px;
+  background: var(--stat-badge); color: var(--stat-icon); font-size: 34px;
+}
+.stat-badge .bi { line-height: 1; }
+.stat-text { min-width: 0; }
+.stat-label { font-size: 13px; font-weight: 700; line-height: 18px; }
+.stat-number { font-size: 26px; font-weight: 700; line-height: 32px; font-variant-numeric: tabular-nums; }
+.stat-number-text { font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }  /* a model name, not a number */
+.stat-caption { font-size: 11px; line-height: 16px; color: var(--muted); }
+.change { color: var(--change-text); white-space: nowrap; }
+
+/* Dataset Overview table: its own box, 10px corners, lines between the columns, text on the left (as in the mockup) */
+.overview-table-wrap { overflow-x: auto; border: 1px solid var(--table-line); border-radius: 10px; }
+.overview-table { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; }
+.overview-table th, .overview-table td {
+  height: 42px; padding: 0 23px; text-align: left; font-size: 15px; font-weight: 400;
+  border-top: 1px solid var(--table-line); border-left: 1px solid var(--table-line);
+}
+.overview-table :is(th, td):first-child { padding-left: 19px; border-left: 0; }
+.overview-table thead th { height: 41px; border-top: 0; background: var(--table-head); font-size: 14px; font-weight: 600; }
+.overview-table td { font-variant-numeric: tabular-nums; }
+[data-split="train"] { --c: var(--split-train); }
+[data-split="validation"] { --c: var(--split-validation); }
+[data-split="test"] { --c: var(--split-test); }
+.split-dot { display: inline-block; width: 12px; height: 12px; margin-right: 17px; border-radius: 9999px; background: var(--c); vertical-align: -1px; }
+
+/* Category Balance: 176px donut, legend on the right (rows 26px, 13px from the dot) */
+.balance { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.donut { flex: none; width: 176px; height: 176px; margin: 9px 0 0 10px; }
+.donut .story-chart-fallback { padding-top: 0; }
+.balance-legend { margin-right: 10px; }
+.balance-legend li { display: flex; align-items: center; gap: 13px; min-height: 26px; font-size: 14px; line-height: 1.3; }
+
+/* Class Distribution: the mockup's short chart, legend in the head row */
+.story-chart-short { height: 150px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-left: auto; font-size: 10px; line-height: 14px; }
+.chart-legend li { display: inline-flex; align-items: center; gap: 4px; }
+.chart-legend .cat-dot { width: 7px; height: 7px; }
+
+/* Quick Info: 30px rows with a line on top, a wave at the bottom. Like the blob, the SVG cannot read CSS variables:
+   its colours must stay equal to --quick-wave-light, --quick-wave-mid and --quick-wave-dark. */
+.quick-info {
+  padding-bottom: 44px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 428 36' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23E3E4FD' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23C7C0FD'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23C7C0FD'/%3E%3Cstop offset='1' stop-color='%23AFA1FC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M0 36C60 30 130 6 210 6C280 6 310 26 350 26C385 26 410 18 428 12V36Z'/%3E%3Cpath fill='url(%23b)' d='M250 36C310 32 370 20 428 0V36Z'/%3E%3C/svg%3E") left bottom / 100% 36px no-repeat,
+    var(--color-base-100);
+}
+.quick-list { margin-top: -10px; }
+.quick-list li { display: flex; align-items: center; gap: 16px; min-height: 30px; padding-left: 5px; border-top: 1px solid var(--table-line); font-size: 12px; line-height: 1.3; }
+.quick-list .bi { font-size: 17px; line-height: 1; color: var(--quick-check); }
+.quick-value { margin-left: auto; font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+
 /* Model Card (step 14): MODEL_CARD.md rendered by Python-Markdown, so the elements have no classes */
 .model-card-text p + p, .model-card-text ul, .model-card-text ol, .model-card-text table { margin-top: 0.75rem; }
 .model-card-text ul { list-style: disc; padding-left: 1.5rem; }
 .model-card-text ol { list-style: decimal; padding-left: 1.5rem; }
 .model-card-text h2, .model-card-text h3 { font-family: var(--font-heading); margin-top: 1.5rem; }
-.model-card-text h2 { font-size: 1.5rem; }
-.model-card-text h3 { font-size: 1.25rem; }
+.model-card-text h2 { font-size: 18px; }   /* the card title size (U.11) */
+.model-card-text h3 { font-size: 16px; }
 .model-card-text > :first-child { margin-top: 0; }
 .model-card-text h3 + p, .model-card-text h3 + ul { margin-top: 0.5rem; }
 .model-card-text table { display: block; overflow-x: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; }
