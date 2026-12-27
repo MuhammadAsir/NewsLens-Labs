@@ -1,4 +1,5 @@
-// UI check with Playwright: step 10 (Home -> newspaper -> flip), step 13 (Data Story) and step 14 (Model Card, Fresh-data).
+// UI check with Playwright: step 10 (Home -> newspaper -> flip), step 13 (Data Story), step 14 (Model Card, Fresh-data)
+// and U2 (History, Batch CSV, Log in: no side scroll, 44px targets, visible focus, Danger errors).
 // Not a unit test: it drives a running site.
 //
 // How to run (Playwright is NOT in frontend/package.json on purpose):
@@ -14,19 +15,19 @@
 //        set PLAYWRIGHT_DIR=C:\tools\pw
 //        node scripts/ui_check.mjs --base http://127.0.0.1:8000 --user demo_user --password <pw>
 //      Options: --out <folder for screenshots> (default: <temp>/newslens-ui-check), --browsers chromium,firefox,
-//               --pages home,result,story,modelcard,fresh (default: all; story and modelcard need no login),
+//               --pages home,result,story,modelcard,fresh,history,batch,login (default: all; story, modelcard and login need no login),
 //               --analyst <user with the analyst role, same password> (default demo_analyst, for fresh)
 // It prints OK/FAIL per check and exits with 1 if anything failed. It creates a few predictions for the user.
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
 const BASE = arg("base", "http://127.0.0.1:8000"), USER = arg("user", "demo_user"), PASSWORD = arg("password");
 const OUT = arg("out", join(tmpdir(), "newslens-ui-check")), BROWSERS = arg("browsers", "chromium,firefox").split(",");
-const PAGES = arg("pages", "home,result,story,modelcard,fresh").split(","), ANALYST = arg("analyst", "demo_analyst");
-if (!process.env.PLAYWRIGHT_DIR || (!PASSWORD && PAGES.some((p) => p !== "story" && p !== "modelcard"))) {
+const PAGES = arg("pages", "home,result,story,modelcard,fresh,history,batch,login").split(","), ANALYST = arg("analyst", "demo_analyst");
+if (!process.env.PLAYWRIGHT_DIR || (!PASSWORD && PAGES.some((p) => !["story", "modelcard", "login"].includes(p)))) {
   console.error("Set PLAYWRIGHT_DIR and pass --password (see the comment at the top of this file).");
   process.exit(2);
 }
@@ -327,6 +328,89 @@ async function freshChecks(browser, name) {
   await ctx.close();
 }
 
+// U2 (DESIGN.md U.10): every control in <main> is at least 44px high, and Tab shows a focus ring.
+async function targetsAndFocus(page, name, label) {
+  const small = await page.evaluate(() => [...document.querySelectorAll(
+    "main a.btn, main button:not([hidden]), main .tab, main .cell-link, main input:not([type=hidden]), main select, main textarea")]
+    .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 44)
+    .map((el) => `${el.tagName.toLowerCase()} "${(el.textContent || el.name).trim().slice(0, 20)}" ${Math.round(el.getBoundingClientRect().height)}px`));
+  check(small.length === 0, `${name}: ${label} controls are at least 44px high ${small.join(", ")}`);
+  await page.focus("main a, main button, main input:not([type=hidden])");
+  await page.keyboard.press("Tab");
+  const ring = await page.evaluate(() => {
+    const cs = getComputedStyle(document.activeElement);
+    return document.activeElement.matches(":focus-visible") && cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2;
+  });
+  check(ring, `${name}: ${label} shows a focus ring on Tab`);
+}
+
+async function pageChecks(page, name, label, path) {
+  for (const w of WIDTHS) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto(`${BASE}${path}`);
+    check(await noSideScroll(page), `${name} ${w}px: ${label} has no horizontal scroll`);
+    await page.screenshot({ path: join(OUT, `${name}_${label.toLowerCase().replace(/\W+/g, "-")}_${w}.png`), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE}${path}`);
+  await targetsAndFocus(page, name, label);
+}
+
+async function historyChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await login(page);
+  await classify(page, bangla(40));  // at least one row in the table
+  await pageChecks(page, name, "History", "/predict/history/");
+  check(await page.locator("main table .cell-link").count() > 0, `${name}: History lists predictions`);
+  await ctx.close();
+}
+
+async function batchChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await login(page);
+  const file = join(OUT, "ui_check_batch.csv");  // one good row and one too short, so the error cell shows
+  writeFileSync(file, `text\n"${bangla(30)}"\n"${bangla(5)}"\n`);
+  await page.goto(`${BASE}/predict/batch/`);
+  await page.setInputFiles("input[type=file]", file);
+  await page.click("form.form-fields button[type=submit]");
+  await page.waitForURL(/\/predict\/batch\/\d+\/$/);
+  const job = new URL(page.url()).pathname;
+  check(await page.locator(".page-head .badge-success").count() === 1, `${name}: a finished job shows the Success badge`);
+  const errorCell = await page.evaluate(() => {
+    const el = document.querySelector("main td .text-error");
+    const danger = getComputedStyle(document.documentElement).getPropertyValue("--color-error").trim();
+    const probe = document.createElement("span"); probe.style.color = danger; document.body.append(probe);
+    const same = el && getComputedStyle(el).color === getComputedStyle(probe).color; probe.remove();
+    return !!el && el.textContent.trim().startsWith("⚠") && same;
+  });
+  check(errorCell, `${name}: a row error starts with ⚠ in the Danger colour`);
+  await pageChecks(page, name, "Batch CSV", "/predict/batch/");
+  await pageChecks(page, name, "Batch job", job);
+  await ctx.close();
+}
+
+async function loginChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await pageChecks(page, name, "Log in", "/login/");
+  await page.fill("#id_username", "nobody-here");
+  await page.fill("#id_password", "wrong-password-1");
+  await page.click("form.form-fields button[type=submit]");
+  const error = await page.evaluate(() => {
+    const el = document.querySelector(".form-fields .errorlist li");
+    if (!el) return null;
+    const danger = getComputedStyle(document.documentElement).getPropertyValue("--color-error").trim();
+    const probe = document.createElement("span"); probe.style.color = danger; document.body.append(probe);
+    const same = getComputedStyle(el).color === getComputedStyle(probe).color; probe.remove();
+    return { icon: getComputedStyle(el, "::before").content, same };
+  });
+  check(error && error.icon.includes("⚠") && error.same, `${name}: a wrong password shows ⚠ and the message in the Danger colour`);
+  await pageChecks(page, name, "Create account", "/register/");
+  await ctx.close();
+}
+
 for (const name of BROWSERS) {
   const browser = await playwright[name].launch();
   if (PAGES.includes("home")) await homeChecks(browser, name);
@@ -334,6 +418,9 @@ for (const name of BROWSERS) {
   if (PAGES.includes("story")) await storyChecks(browser, name);
   if (PAGES.includes("modelcard")) await modelCardChecks(browser, name);
   if (PAGES.includes("fresh")) await freshChecks(browser, name);
+  if (PAGES.includes("history")) await historyChecks(browser, name);
+  if (PAGES.includes("batch")) await batchChecks(browser, name);
+  if (PAGES.includes("login")) await loginChecks(browser, name);
   await browser.close();
 }
 console.log(`\nscreenshots: ${OUT}\nfailures: ${failures}`);
