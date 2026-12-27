@@ -548,5 +548,5 @@ Data Story আর Model Card বাদে বাকি পাতা একই �
 **সব পাতায়:**
 - বোতাম: Primary (সাদা লেখা); দ্বিতীয় ধরনের = সাদা পটভূমি আর base-300 border; বিপজ্জনক = `btn-error`। উচ্চতা ≥ 44px।
 - Error বার্তা: ⚠ সহ, রং Danger হুবহু। field এর নিচে `.errorlist` (`--color-error`, আগে "⚠ "), পাতার ওপরে `alert-error` (Danger পটভূমি, সাদা লেখা, `bi-exclamation-triangle`), batch এর সারিতে `text-error` "⚠ …"। Form এর label আর error আগের নিয়মে (§৬, `partials/form_fields.html`)।
-- Touch target ≥ 44px: বোতাম, tab, input আগেই। Table এর ভেতরের link (History এর লেখা, Recent jobs এর ফাইল) এখন `display: inline-block` আর ওপরে-নিচে 10px padding, সঙ্গে −10px margin: ছোঁয়ার জায়গা 44px, সারির উচ্চতা একই।
+- Touch target ≥ 44px: বোতাম, tab, input আগেই। Table এর ভেতরের link (History এর লেখা, Recent jobs এর ফাইল) এখন `.cell-link`: `display: inline-block` আর ওপরে-নিচে 10px padding, সঙ্গে −10px margin: ছোঁয়ার জায়গা 44px, সারির উচ্চতা একই।
 - Focus ring দৃশ্যমান: আগের মতো 2px Primary (sidebar এ `--sidebar-text`)।
