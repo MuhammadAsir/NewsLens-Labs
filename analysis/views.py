@@ -118,8 +118,12 @@ def story_page(request):
         splits = story.split_counts()["splits"]
         counts = story.category_counts()
         matrix = story.confusion_matrix()
+        overview = story.dataset_overview()
         context = {
             "splits": splits,
+            "overview": overview,
+            # The donut's data, added up on the server (story.js only draws it; the API stays as it is)
+            "balance": {"articles": overview["articles"], "categories": overview["categories"]},
             "balance_rows": [  # one table row per category: (count, percent) for each split
                 {"category": c, "cells": [(row["counts"][i], row["percent"][i]) for row in counts["rows"]]}
                 for i, c in enumerate(counts["categories"])
