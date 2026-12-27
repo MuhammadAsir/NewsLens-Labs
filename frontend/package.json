@@ -6,6 +6,8 @@
     "build:css": "tailwindcss -i ./src/app.css -o ../static/css/app.built.css --minify"
   },
   "devDependencies": {
+    "@fontsource/noto-sans-bengali": "6.0.0",
+    "@fontsource/plus-jakarta-sans": "6.0.1",
     "@tailwindcss/cli": "4.3.5",
     "daisyui": "5.8.3",
     "tailwindcss": "4.3.5"
