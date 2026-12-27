@@ -1,18 +1,24 @@
 {% extends "base.html" %}
 {% block title %}{{ job.filename }} - Batch CSV - Bangla NewsLens{% endblock %}
 {% block content %}
-  <p><a class="link" href="{% url 'batch' %}">Batch CSV</a></p>
-  <div class="mt-2 flex flex-wrap items-center gap-3">
-    <h1 class="break-all">{{ job.filename }}</h1>
-    {% include "partials/batch_status.html" %}
-  </div>
-  <p class="text-muted mt-1 tabular-nums">
-    {{ job.total_rows }} row{{ job.total_rows|pluralize }} · {{ job.done_rows }} classified · {{ job.error_rows }} with an error · {{ job.created_at|date:"j M Y, H:i" }}
-  </p>
+  <section class="page-head">
+    <p class="page-pill"><i class="bi bi-database" aria-hidden="true"></i>Batch CSV</p>
+    {# The file name is the user's own text: no blue last word (U.10). #}
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="break-all">{{ job.filename }}</h1>
+      {% include "partials/batch_status.html" %}
+    </div>
+    <p class="page-lead text-muted tabular-nums">
+      {{ job.total_rows }} row{{ job.total_rows|pluralize }} · {{ job.done_rows }} classified · {{ job.error_rows }} with an error · {{ job.created_at|date:"j M Y, H:i" }}
+    </p>
+  </section>
 
-  {% if page.object_list %}
-    <a class="btn mt-4 border-base-300 bg-base-100" href="{% url 'batch_download' job.pk %}"><i class="bi bi-download" aria-hidden="true"></i> Download CSV</a>
-  {% endif %}
+  <div class="flex flex-wrap gap-4">
+    <a class="btn border-base-300 bg-base-100" href="{% url 'batch' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Batch CSV</a>
+    {% if page.object_list %}
+      <a class="btn border-base-300 bg-base-100" href="{% url 'batch_download' job.pk %}"><i class="bi bi-download" aria-hidden="true"></i> Download CSV</a>
+    {% endif %}
+  </div>
 
   {% if job.status == "failed" and job.error_message %}
     <div role="alert" class="alert alert-error message mt-6"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{{ job.error_message }}</span></div>
@@ -22,7 +28,7 @@
     <div class="card card-shadow mt-6 border border-base-300 bg-base-100">
       <div class="overflow-x-auto">
         <table class="table">
-          <thead class="bg-base-200">
+          <thead>
             <tr>
               <th scope="col" class="text-right">Row</th>
               <th scope="col">Text</th>
