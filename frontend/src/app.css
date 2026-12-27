@@ -467,7 +467,7 @@ details > summary { cursor: pointer; padding-block: 0.625rem; font-weight: 500; 
 .change { color: var(--change-text); white-space: nowrap; }
 
 /* Dataset Overview table: its own box, 10px corners, lines between the columns, text on the left (as in the mockup) */
-.overview-table-wrap { overflow-x: auto; border: 1px solid var(--table-line); border-radius: 10px; }
+.overview-table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--table-line); border-radius: 10px; }  /* relative: the sr-only "down" stays inside the scroll box */
 .overview-table { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; }
 .overview-table th, .overview-table td {
   height: 42px; padding: 0 23px; text-align: left; font-size: 15px; font-weight: 400;
