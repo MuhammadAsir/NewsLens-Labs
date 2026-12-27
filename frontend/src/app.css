@@ -245,6 +245,16 @@
   mask-image: linear-gradient(to bottom, black 60%, transparent), linear-gradient(to right, transparent, black 25%);
   mask-composite: intersect;
 }
+/* Below 1024px it stays in the header strip only, behind "NewsLens" (Neutral 900: 6.11 even on the darkest blue).
+   Neutral 600 text is only 4.55 on the plain background, so the blob may not sit behind it (U.5). */
+@media (max-width: 1023.98px) {
+  .page-blob { height: 64px; }
+}
+/* From 1024px it keeps the mockup's place right of the text column: its left edge never comes closer than
+   648px to the content's left edge (x 880 - 232 in the mockup). On a narrow desktop its left part is cut off. */
+@media (min-width: 1024px) {
+  .page-blob { left: max(648px, calc(100% - 650px)); width: auto; }
+}
 .drawer-content > header, .drawer-content > main { position: relative; z-index: 1; }
 @media (min-width: 1024px) {
   .app-main { padding: 19px 23px 16px 43px; }  /* top, right, bottom, left as in the mockup */
