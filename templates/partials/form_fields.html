@@ -1,0 +1,12 @@
+{# Form fields in DESIGN.md §6 order: label (no colon), help text, input, then the error under it. #}
+{# Django itself adds aria-invalid="true" and aria-describedby (help text id + error id) to the input. #}
+{{ form.non_field_errors }}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}
+  <div>
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+    {{ field }}
+    {{ field.errors }}
+  </div>
+{% endfor %}

@@ -1,0 +1,91 @@
+{% load static %}<!DOCTYPE html>
+<html lang="bn" data-theme="newslens">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toolchain test - Bangla NewsLens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/app.built.css' %}">
+</head>
+<body class="bg-base-200 text-base-content" style="font-family: var(--font-body)">
+  {# Development only (DEBUG). Shows every daisyUI part we plan to use, with our "newslens" theme. #}
+  <div class="drawer lg:drawer-open">
+    <input id="app-drawer" type="checkbox" class="drawer-toggle">
+    <div class="drawer-content p-6">
+      <label for="app-drawer" class="btn btn-square btn-ghost drawer-button lg:hidden" aria-label="open sidebar">☰</label>
+      <h1 class="text-3xl font-bold" style="font-family: var(--font-heading)">Toolchain test</h1>
+      <p style="color: var(--muted)">বাংলা সংবাদ শ্রেণিবিন্যাস — Tailwind v4 আর daisyUI যাচাই।</p>
+
+      {# lg:grid-cols-3 is used only here: it appears in the CSS only if @source finds this file. #}
+      <div id="source-check" class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
+        <div class="card bg-base-100 border border-base-300">
+          <div class="card-body">
+            <h2 class="card-title">Card</h2>
+            <p>আজ ঢাকায় ক্রিকেট ম্যাচে বাংলাদেশ দল জয়ী হয়েছে।</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-primary" class="btn btn-primary">Primary</button>
+              <button class="btn">Second</button>
+              <button id="btn-error" class="btn btn-error">Delete</button>
+            </div>
+          </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300">
+          <div class="card-body">
+            <h2 class="card-title">Badges and progress</h2>
+            <div class="flex flex-wrap gap-2">
+              <span id="badge-success" class="badge badge-success">Success</span>
+              <span id="badge-warning" class="badge badge-warning">Warning</span>
+              <span id="badge-info" class="badge badge-info">Info</span>
+              <span class="badge badge-neutral">Neutral</span>
+            </div>
+            <label for="p1" class="text-sm">Sports (খেলা)</label>
+            <progress id="p1" class="progress" value="72" max="100" aria-label="Sports 72%"></progress>
+          </div>
+        </div>
+        <div class="card bg-base-100 border border-base-300">
+          <div class="card-body">
+            <h2 class="card-title">Textarea</h2>
+            <label for="article" class="text-sm">সংবাদের লেখা</label>
+            <textarea id="article" class="textarea w-full" rows="3" placeholder="এখানে বাংলা সংবাদ লিখুন"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div role="tablist" class="tabs tabs-border mt-6">
+        <a role="tab" class="tab tab-active">ফলাফল</a>
+        <a role="tab" class="tab">ইতিহাস</a>
+        <a role="tab" class="tab">Data Story</a>
+      </div>
+
+      <div id="alert-error" role="alert" class="alert alert-error mt-4">ত্রুটি: কোনো বাংলা শব্দ পাওয়া যায়নি।</div>
+      <div id="alert-info" role="status" class="alert alert-info mt-2">তথ্য: model টা প্রথম ৩০০ শব্দ পড়ে।</div>
+      <div role="status" class="alert alert-warning mt-2">সতর্কতা: লেখাটা ছোট।</div>
+
+      <div class="overflow-x-auto mt-6">
+        <table class="table bg-base-100">
+          <thead><tr><th>Category</th><th class="text-right">Probability</th></tr></thead>
+          <tbody>
+            <tr><td><span class="inline-block w-2 h-2 rounded-full" style="background: var(--cat-sports)"></span> Sports</td><td class="text-right tabular-nums">0.72</td></tr>
+            <tr><td><span class="inline-block w-2 h-2 rounded-full" style="background: var(--cat-business)"></span> Business</td><td class="text-right tabular-nums">0.11</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="drawer-side">
+      <label for="app-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+      <nav aria-label="Main" class="bg-base-100 border-r border-base-300 min-h-full w-64 p-4">
+        <p class="text-xl font-bold" style="font-family: var(--font-heading)">NewsLens</p>
+        <p class="text-sm" style="color: var(--muted)">বাংলা সংবাদ শ্রেণিবিন্যাস</p>
+        <ul class="menu w-full mt-4">
+          <li class="menu-title">Explore</li>
+          <li><a aria-current="page" class="menu-active">Home</a></li>
+          <li><a>Data Story</a></li>
+          <li><a>Model Card</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</body>
+</html>

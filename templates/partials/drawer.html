@@ -1,0 +1,119 @@
+{# Left sidebar (DESIGN.md §5 structure, "UI refresh" U.4-U.5 look). The checkbox #app-drawer in base.html opens and closes it. #}
+{% load accounts_extras %}
+{% with current=request.resolver_match.url_name %}
+<div class="drawer-side z-40 is-drawer-close:overflow-visible">
+  <label for="app-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+
+  <nav aria-label="Main" class="app-sidebar flex min-h-full flex-col is-drawer-close:w-[72px] is-drawer-open:w-[222px]">
+    <div class="sidebar-brand">
+      <div class="flex items-start gap-4 is-drawer-close:hidden">
+        {# Logo: shapes drawn from the mockup, colours from app.css (U.3). #}
+        <svg class="sidebar-logo" viewBox="0 0 39 46" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="logo-left" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="logo-stop-left-top"/><stop offset="1" class="logo-stop-left-bottom"/>
+            </linearGradient>
+            <linearGradient id="logo-right" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="logo-stop-right-top"/><stop offset="1" class="logo-stop-right-bottom"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#logo-left)" d="M10 2H25V39H4Q0 39 0 35V12Q0 2 10 2Z"/>
+          <rect class="logo-middle" x="16" y="13" width="9" height="31" rx="3"/>
+          <rect fill="url(#logo-right)" x="27" y="0" width="11" height="45" rx="4"/>
+        </svg>
+        <div>
+          <p class="sidebar-title">NewsLens</p>
+          <p class="sidebar-tagline">Data Intelligence</p>
+        </div>
+      </div>
+      <label for="app-drawer" class="btn btn-square btn-ghost sidebar-collapse hidden lg:inline-flex" aria-label="Collapse or expand sidebar"
+             tabindex="0" role="button" data-drawer-button>
+        <i class="bi bi-chevron-double-left is-drawer-close:hidden" aria-hidden="true"></i>
+        <i class="bi bi-chevron-double-right is-drawer-open:hidden" aria-hidden="true"></i>
+      </label>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li>
+        <a href="{% url 'story' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Data Story"
+           {% if current == "story" %}aria-current="page"{% endif %}>
+          <i class="bi bi-bar-chart-fill" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Data Story</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'home' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Home"
+           {% if current == "home" %}aria-current="page"{% endif %}>
+          <i class="bi bi-house" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Home</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'model_card' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Model Card"
+           {% if current == "model_card" %}aria-current="page"{% endif %}>
+          <i class="bi bi-box" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Model Card</span>
+        </a>
+      </li>
+
+      {% if user.is_authenticated %}
+        {# Predict is the classify form on Home (owner's decision, 2026-12-27); never the current page itself. #}
+        <li>
+          <a href="{% url 'home' %}#id_text" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Predict">
+            <i class="bi bi-lightning" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Predict</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'batch' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Batch CSV"
+             {% if current == "batch" %}aria-current="page"{% endif %}>
+            <i class="bi bi-database" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Batch CSV</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'history' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="History"
+             {% if current == "history" %}aria-current="page"{% endif %}>
+            <i class="bi bi-clock" aria-hidden="true"></i><span class="is-drawer-close:sr-only">History</span>
+          </a>
+        </li>
+      {% endif %}
+
+      {% if is_analyst %}
+        <li>
+          <a href="{% url 'fresh' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Fresh-data"
+             {% if current == "fresh" %}aria-current="page"{% endif %}>
+            <i class="bi bi-clipboard-check" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Fresh-data</span>
+          </a>
+        </li>
+      {% endif %}
+
+      {% if user.is_staff %}
+        <li>
+          <a href="{% url 'admin:index' %}" class="nav-link is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Admin">
+            <i class="bi bi-gear" aria-hidden="true"></i><span class="is-drawer-close:sr-only">Admin</span>
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+
+    <div class="sidebar-user">
+      {% if user.is_authenticated %}
+        {% with name=user|email_name %}
+          <span class="sidebar-avatar is-drawer-close:hidden" aria-hidden="true">{{ name|first|upper }}</span>
+          <div class="min-w-0 flex-1 is-drawer-close:hidden">
+            <p class="sidebar-user-name">{{ name }}</p>
+            <p class="sidebar-user-role">{% if user.is_superuser %}Superuser{% else %}{{ user.profile.get_role_display }}{% endif %}</p>
+          </div>
+        {% endwith %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="sidebar-logout is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Logout" aria-label="Log out">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+          </button>
+        </form>
+      {% else %}
+        <div class="flex w-full flex-col gap-2 is-drawer-close:hidden">
+          <a href="{% url 'login' %}" class="btn btn-primary" {% if current == "login" %}aria-current="page"{% endif %}>Log in</a>
+          <a href="{% url 'register' %}" class="btn btn-primary" {% if current == "register" %}aria-current="page"{% endif %}>Create account</a>
+        </div>
+      {% endif %}
+    </div>
+  </nav>
+</div>
+{% endwith %}

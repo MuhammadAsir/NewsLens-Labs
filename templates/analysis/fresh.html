@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load newspaper %}
+{% block title %}Fresh-data - Bangla NewsLens{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <span class="page-pill"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Fresh-data</span>
+    <h1>Fresh-<span class="h1-accent">data</span></h1>
+    {% if not unavailable %}<p class="text-muted">The LSTM's answers on {{ fresh.total }} fresh articles. Article text is not shown.</p>{% endif %}
+  </div>
+  {% if unavailable %}
+    <div role="alert" class="alert alert-error message">
+      <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+      <span>The fresh-data file is not available right now.</span>
+    </div>
+  {% else %}
+  {# The Data Story's stat cards (DESIGN.md U.11) #}
+  <section id="summary" aria-labelledby="summary-title">
+    <h2 id="summary-title" class="sr-only">Summary</h2>
+    <div class="stat-row stat-row-two">
+      <div class="stat-card" data-tone="blue">
+        <span class="stat-badge" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+        <dl class="stat-text"><dt class="stat-label">Accuracy</dt><dd class="stat-number" data-accuracy>{{ fresh.accuracy_percent }}%</dd></dl>
+      </div>
+      <div class="stat-card" data-tone="violet">
+        <span class="stat-badge" aria-hidden="true"><i class="bi bi-x-circle"></i></span>
+        <dl class="stat-text">
+          <dt class="stat-label">Wrong answers</dt>
+          <dd class="stat-number" data-wrong-count>{{ fresh.wrong_count }}</dd>
+          <dd class="stat-caption tabular-nums">of {{ fresh.total }} articles</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <div class="dash-stack">
+
+  <section id="wrong" class="dash-card" aria-labelledby="wrong-title">
+    <div class="dash-card-head">
+      <i class="bi bi-x-circle" aria-hidden="true"></i>
+      <h2 id="wrong-title">Wrong answers</h2>
+    </div>
+    <p class="text-muted">Most confident first</p>
+    {% if fresh.wrong %}
+      {% include "analysis/fresh_wrong_table.html" with rows=fresh.wrong %}
+    {% else %}
+      <p class="mt-4">No wrong answers.</p>
+    {% endif %}
+  </section>
+
+  <section id="all" class="dash-card" aria-labelledby="all-title">
+    <div class="dash-card-head">
+      <i class="bi bi-list-ul" aria-hidden="true"></i>
+      <h2 id="all-title">All {{ fresh.total }} articles</h2>
+    </div>
+    <p class="text-muted">In the order of the file</p>
+    <div class="mt-4 overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">True label</th><th scope="col">Predicted</th><th scope="col" class="text-right">Confidence</th>
+            <th scope="col">Correct</th><th scope="col">Date</th><th scope="col">Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in fresh.rows %}
+            <tr data-fresh-row>
+              <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.true_label|category_key }}" aria-hidden="true"></span> {{ row.true_label }}</td>
+              <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.predicted_label|category_key }}" aria-hidden="true"></span> {{ row.predicted_label }}</td>
+              <td class="text-right tabular-nums">{{ row.confidence_percent }}%</td>
+              <td>{% if row.correct %}Yes{% else %}<span class="badge badge-error">No</span>{% endif %}</td>
+              <td class="whitespace-nowrap tabular-nums">{{ row.publication_date|date:"Y-m-d" }}</td>
+              <td class="url-cell">{% include "analysis/fresh_link.html" %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  </div>
+  {% endif %}
+{% endblock %}

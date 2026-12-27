@@ -12,3 +12,7 @@ venv/
 # Django
 db.sqlite3
 .env
+
+staticfiles/
+media/
+node_modules/

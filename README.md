@@ -56,6 +56,138 @@ is used here for a course project only and is not redistributed.
 Citation: Hossain and Faisal Kabir, IEEE Access, 2026, vol. 14, pp. 91979-92003,
 doi 10.1109/ACCESS.2026.3701520.
 
+## Run the Django site
+
+The website (Django 5.2) classifies one article or a CSV of articles with the LSTM and shows the data
+story and the model card. You need Python 3.12 and Git. Node.js 22 or newer is needed only to change the CSS.
+
+### 1. Get the code
+
+```
+git clone https://github.com/MuhammadAsir/NewsLens-Labs.git
+cd NewsLens-Labs
+git checkout dev-work
+```
+
+The site is on the `dev-work` branch until it is merged into `main`.
+
+### 2. Make a virtual environment
+
+Windows, cmd:
+
+```
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+Windows, PowerShell:
+
+```
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+If PowerShell says that running scripts is disabled, run
+`Set-ExecutionPolicy -Scope Process RemoteSigned` in that window first (it lasts only for that window),
+or use cmd.
+
+macOS or Linux: `python3.12 -m venv .venv` and then `source .venv/bin/activate`.
+
+Run every command below inside the activated environment. `python` then means its Python 3.12.
+
+### 3. Install the libraries
+
+```
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+
+The first line installs the CPU-only PyTorch, the same way `build.sh` does on Render. Keep its version
+equal to the `torch==` line in `requirements.txt`. The site does not need a GPU, and on Linux the plain
+PyPI torch is the much bigger CUDA build. To check: `python -c "import torch; print(torch.__version__)"`
+should end in `+cpu`.
+
+### 4. Settings in `.env`
+
+Copy the example file (cmd: `copy .env.example .env`, PowerShell or bash: `cp .env.example .env`), then
+open `.env`:
+
+- Keep `DEBUG=true`. Without it the settings use the server mode: they need a `SECRET_KEY`, send every
+  page to HTTPS and send the login cookie only over HTTPS. `runserver` has no HTTPS, so pages would not
+  open and login would fail. Never use `DEBUG=true` on a public server: it shows error details.
+- Set `DEMO_PASSWORD` to a password of your own, for the demo users in step 5.
+- Leave the rest empty. Without `DATABASE_URL` the site uses a local SQLite file, `db.sqlite3`.
+
+`.env` is not committed (`.gitignore`).
+
+### 5. Database, model scores and demo users
+
+```
+python manage.py migrate
+python manage.py seed_model_version
+python manage.py create_demo_users
+```
+
+`seed_model_version` reads the scores in `ml_artifacts/metrics` and records the LSTM and the Logistic
+Regression model in the database. The site cannot classify before this. `create_demo_users` takes the
+password from `DEMO_PASSWORD` (or `--password`) and can be run again to reset it.
+
+### 6. Start the site
+
+```
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/. The first prediction loads the LSTM, so it takes a few seconds longer.
+
+### Roles
+
+| Demo user | Role | What it can do |
+|---|---|---|
+| `demo_user` | User | Classify articles, Batch CSV, its own History |
+| `demo_analyst` | Analyst | The same, plus Fresh-data (the model's answers on the fresh articles) |
+| `demo_admin` | Superuser | Everything, plus the Django admin at `/admin/` |
+
+Guests can open Home, the Data Story and the Model Card. Pressing Classify asks them to log in, and
+their text is kept. A new account from Create account is a User. An admin can change a role in
+`/admin/` under User profiles.
+
+Predictions save the article text in the database. Users can delete their own predictions in History.
+
+### Tests
+
+```
+python manage.py test
+python manage.py test --exclude-tag model
+```
+
+The first command runs everything, which takes a few minutes. The second skips the tests that load the
+real LSTM. `TESTING.md` lists what is tested and what is not.
+
+### Change the CSS (optional)
+
+The built CSS, `static/css/app.built.css`, is in the repository, so running the site does not need Node.
+Only after changing `frontend/src/app.css` or the templates:
+
+```
+cd frontend
+npm ci
+npm run build:css
+```
+
+Then commit `static/css/app.built.css` as well (Render does not run Node).
+
+### Deploy
+
+See [`docs/DEPLOY.md`](docs/DEPLOY.md) (Render, free web service and Postgres).
+
+### Article text and copyright
+
+The website never shows the text of the fresh articles. Fresh-data and the Model Card read only
+`ml_artifacts/fresh/fresh_predictions.csv` (labels, confidence, dates and links). The full texts,
+`ml_artifacts/fresh/fresh_samples.csv`, belong to their publishers and must not be published. That file
+is listed in `.gitignore`, the website does not use it, and it is sent separately in the submission zip.
+
 ## Team
 
 - Muhammad Asir Hossain Chowdhury (233021512)

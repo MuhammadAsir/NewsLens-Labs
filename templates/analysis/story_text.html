@@ -1,0 +1,8 @@
+{# The team's explanation for one section (analysis/story_text/<chart>.md). Raw HTML in the file is shown as text. #}
+<div class="story-text mt-4">
+  {% if text.placeholder %}
+    <p class="story-placeholder">Explanation to be written by the team.</p>
+  {% else %}
+    {{ text.html }}
+  {% endif %}
+</div>

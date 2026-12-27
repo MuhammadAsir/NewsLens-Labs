@@ -1,0 +1,2 @@
+{# BatchJob status as a badge (DESIGN.md ধাপ ১১): done = success, failed = error, running = warning. #}
+{% if job.status == "done" %}<span class="badge badge-success">Done</span>{% elif job.status == "failed" %}<span class="badge badge-error">Failed</span>{% else %}<span class="badge badge-warning">{{ job.get_status_display }}</span>{% endif %}

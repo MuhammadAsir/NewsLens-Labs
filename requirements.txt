@@ -4,8 +4,19 @@ scikit-learn==1.6.1   # must match the version that saved lr_pipeline.joblib
 joblib
 numpy
 
-# Django site (add the versions the team uses)
-django
-djangorestframework
-plotly
-pandas
+# Django site
+# CPU-only torch. On Linux (Render) plain PyPI torch is the CUDA build (~540 MB wheel + nvidia-* packages);
+# "+cpu" builds exist only on the PyTorch CPU index, so pip needs this extra index. Pinned to the version
+# that passed all tests (step 4). Whether Render installs it is checked in step 17.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+django==5.2.20
+djangorestframework==3.18.3
+plotly==7.2.0
+pandas==3.1.2
+whitenoise==6.12.0
+gunicorn==27.0.1
+psycopg[binary]==3.3.10
+dj-database-url==3.1.2
+python-dotenv==1.2.4
+markdown==3.11.4

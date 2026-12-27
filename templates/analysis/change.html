@@ -1,0 +1,2 @@
+{# A change in percent (DESIGN.md U.11): arrow + size, "↓ 0.7%". `signed` adds the sign as in the stat card, "↓ -0.8%". #}
+{% if value < 0 %}<i class="bi bi-arrow-down" aria-hidden="true"></i><span class="sr-only">down</span> {% if signed %}-{% endif %}{{ size }}%{% elif value > 0 %}<i class="bi bi-arrow-up" aria-hidden="true"></i><span class="sr-only">up</span> {% if signed %}+{% endif %}{{ size }}%{% else %}0.0%{% endif %}

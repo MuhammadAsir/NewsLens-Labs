@@ -1,0 +1,2 @@
+{# A fresh article's address. Only http(s) becomes a link (model_card.is_web_link); anything else, e.g. javascript:, is plain text. #}
+{% if row.is_link %}<a class="link url-text" href="{{ row.source_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ row.source_url }}</a>{% else %}<span class="url-text">{{ row.source_url }}</span>{% endif %}
