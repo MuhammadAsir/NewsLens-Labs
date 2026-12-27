@@ -544,7 +544,7 @@ Data Story আর Model Card বাদে বাকি পাতা একই �
 - **Batch job (`batch_detail`):** মাথা (Batch CSV pill; H1 = ফাইলের নাম, accent নেই, পাশে status badge: done = `badge-success`, failed = `badge-error`, running = `badge-warning`, U1 এর Success/Danger/Warning; `.page-lead` সারাংশ) → বোতামের সারি: "Batch CSV" (দ্বিতীয় ধরনের, bi-arrow-left; আগে মাথার ওপরে ছোট link, এখন 44px বোতাম, একই href আর লেখা) আর "Download CSV" (দ্বিতীয় ধরনের) → failed হলে `alert-error` → ফল table card → Previous/Next।
 - **Log in / Create account:** মাথা (Account; H1 "Log <accent>in</accent>" / "Create <accent>account</accent>") → card (max-w-md) এ form, Primary বোতাম পুরো প্রস্থে, নিচে link।
 - **Logout:** নিজের পাতা নেই (POST, তারপর Home এ, `LOGOUT_REDIRECT_URL`)। শুধু sidebar এর logout বোতাম (U.৫)।
-- **404:** মাথা (Error; H1 "Page not <accent>found</accent>"; বর্ণনা আগের মতো) → Primary বোতাম। **500:** একই, কিন্তু আগের মতো একা দাঁড়ানো পাতা (drawer, blob নেই); pill এর icon এর জন্য Bootstrap Icons এর link যোগ।
+- **404:** মাথা (Error; H1 "Page not <accent>found</accent>"; বর্ণনা আগের মতো) → Primary বোতাম। **500:** একই, কিন্তু আগের মতো একা দাঁড়ানো পাতা (drawer, blob নেই); pill এর icon এর জন্য Bootstrap Icons এর link যোগ; body তে `min-h-screen`, যাতে Background পুরো পর্দা ভরে (আগে লেখার নিচে daisyUI এর সাদা root দেখা যেত)।
 
 **সব পাতায়:**
 - বোতাম: Primary (সাদা লেখা); দ্বিতীয় ধরনের = সাদা পটভূমি আর base-300 border; বিপজ্জনক = `btn-error`। উচ্চতা ≥ 44px।
