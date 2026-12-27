@@ -1,6 +1,8 @@
 // UI check with Playwright: step 10 (Home -> newspaper -> flip), step 13 (Data Story), step 14 (Model Card, Fresh-data)
 // U2 (History, Batch CSV, Log in: no side scroll, 44px targets, visible focus, Danger errors)
 // and U3 (the Data Story dashboard: 7 charts with the donut, Model Card and Fresh-data cards).
+// Layout fix: Home, Batch, Log in and Create account are centred in the content area, the Batch file button,
+// and the sidebar's guest buttons (open and on the 72px rail).
 // Not a unit test: it drives a running site.
 //
 // How to run (Playwright is NOT in frontend/package.json on purpose):
@@ -68,6 +70,7 @@ async function homeChecks(browser, name) {
     check(await noSideScroll(page), `${name} ${w}px: Home has no horizontal scroll`);
     await page.screenshot({ path: join(OUT, `${name}_home_${w}.png`), fullPage: true });
   }
+  await centreChecks(page, name, "Home", "/", "main .hero-form");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${BASE}/`);
   await page.fill("#id_text", "১২৩ ৪৫৬");
@@ -380,6 +383,77 @@ async function targetsAndFocus(page, name, label) {
   check(ring, `${name}: ${label} shows a focus ring on Tab`);
 }
 
+// Layout fix: at 1024px and wider the box's centre is within 2px of the content area's centre
+// (<main> without its padding; the sidebar is not part of the page). The numbers are printed.
+async function centreChecks(page, name, label, path, box) {
+  for (const w of WIDTHS.filter((x) => x >= 1024)) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto(`${BASE}${path}`);
+    const m = await page.evaluate((sel) => {
+      const main = document.querySelector("main"), cs = getComputedStyle(main), r = main.getBoundingClientRect();
+      const left = r.left + parseFloat(cs.paddingLeft), right = r.right - parseFloat(cs.paddingRight);
+      const b = document.querySelector(sel).getBoundingClientRect(), h1 = document.querySelector("main h1").getBoundingClientRect();
+      return { page: (left + right) / 2, box: (b.left + b.right) / 2, h1: (h1.left + h1.right) / 2, width: b.width, window: innerWidth / 2 };
+    }, box);
+    const off = Math.abs(m.box - m.page), offH1 = Math.abs(m.h1 - m.page);
+    check(off <= 2 && offH1 <= 2, `${name} ${w}px: ${label} is centred (content centre ${m.page.toFixed(1)}, box ${m.box.toFixed(1)} ` +
+      `[off ${off.toFixed(1)}px, ${Math.round(m.width)}px wide], title ${m.h1.toFixed(1)} [off ${offH1.toFixed(1)}px]; window centre ${m.window})`);
+  }
+}
+
+// Layout fix: guests get "Log In" and "Create Account" at the foot of the sidebar; on the 72px rail
+// they are 44px icon buttons with an aria-label, still reachable with Tab.
+async function sidebarGuestChecks(page, name) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE}/`);
+  const read = () => page.evaluate(() => [...document.querySelectorAll(".sidebar-guest a")].map((a) => {
+    const r = a.getBoundingClientRect();
+    const box = a.parentElement, cs = getComputedStyle(box);
+    const inner = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return { label: a.getAttribute("aria-label"), w: Math.round(r.width), h: Math.round(r.height), inner: Math.round(inner),
+             shown: r.width > 0 && getComputedStyle(a).visibility !== "hidden" };
+  }));
+  // The open/closed state is remembered between pages, so set it here; then wait out the width transition.
+  const setOpen = async (open) => {
+    if (await page.isChecked("#app-drawer") !== open) await page.click(".sidebar-collapse");
+    await page.waitForTimeout(600);
+  };
+  await setOpen(false);
+  const rail = await read();
+  check(rail.length === 2 && rail.every((b) => b.shown && b.w === 44 && b.h === 44 && b.label),
+    `${name}: on the rail the guest buttons are 44px icons with a label ${JSON.stringify(rail)}`);
+  await page.focus(".sidebar-guest a");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const ring = await page.evaluate(() => {
+    const el = document.activeElement, cs = getComputedStyle(el);
+    return el.closest(".sidebar-guest") && el.matches(":focus-visible") && cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2;
+  });
+  check(!!ring, `${name}: a rail guest button shows a focus ring on Tab`);
+  await setOpen(true);
+  const open = await read();
+  check(open.length === 2 && open.every((b) => b.shown && b.w === b.inner && b.w > 44 && b.h >= 44),
+    `${name}: in the open sidebar the guest buttons are full width ${JSON.stringify(open)}`);
+}
+
+// Layout fix: the Batch file button is a 44px Primary outline button and shows a focus ring on Tab.
+async function fileButtonChecks(page, name) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE}/predict/batch/`);
+  await page.focus("main form.form-fields input[type=file]");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const r = await page.evaluate(() => {
+    const el = document.activeElement, cs = getComputedStyle(el);
+    const btn = getComputedStyle(el, "::file-selector-button");
+    const probe = document.createElement("span"); probe.style.color = "var(--color-primary)"; document.body.append(probe);
+    const primary = getComputedStyle(probe).color; probe.remove();
+    return { file: el.type === "file", h: Math.round(el.getBoundingClientRect().height), ring: el.matches(":focus-visible") && cs.outlineStyle !== "none",
+             border: btn.borderTopColor === primary, colour: btn.color === primary };
+  });
+  check(r.file && r.h >= 44 && r.ring && r.border && r.colour, `${name}: the Batch file button is 44px, Primary outline, focus ring on Tab ${JSON.stringify(r)}`);
+}
+
 async function pageChecks(page, name, label, path) {
   for (const w of WIDTHS) {
     await page.setViewportSize({ width: w, height: 900 });
@@ -423,6 +497,8 @@ async function batchChecks(browser, name) {
   });
   check(errorCell, `${name}: a row error starts with ⚠ in the Danger colour`);
   await pageChecks(page, name, "Batch CSV", "/predict/batch/");
+  await centreChecks(page, name, "Batch CSV", "/predict/batch/", "main .page-column .card");
+  await fileButtonChecks(page, name);
   await pageChecks(page, name, "Batch job", job);
   await ctx.close();
 }
@@ -443,7 +519,10 @@ async function loginChecks(browser, name) {
     return { icon: getComputedStyle(el, "::before").content, same };
   });
   check(error && error.icon.includes("⚠") && error.same, `${name}: a wrong password shows ⚠ and the message in the Danger colour`);
+  await centreChecks(page, name, "Log in", "/login/", "main .page-center-inner .card");
   await pageChecks(page, name, "Create account", "/register/");
+  await centreChecks(page, name, "Create account", "/register/", "main .page-center-inner .card");
+  await sidebarGuestChecks(page, name);
   await ctx.close();
 }
 
