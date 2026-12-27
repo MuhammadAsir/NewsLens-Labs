@@ -391,7 +391,7 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - ফাইল `@fontsource/plus-jakarta-sans@6.0.1` আর `@fontsource/noto-sans-bengali@6.0.0` (npm, `frontend/package.json` এ exact pin) থেকে `static/fonts/` এ কপি করে commit: `plus-jakarta-sans-latin-{400,600}-normal.woff2`, `noto-sans-bengali-bengali-{400,600}-normal.woff2`, সঙ্গে দুটো OFL লাইসেন্স (`OFL-PlusJakartaSans.txt`, `OFL-NotoSansBengali.txt`)। মোট woff2 113,076 বাইট।
 - `@font-face` `app.css` এ, `font-display: swap`, `unicode-range` fontsource এর CSS থেকে হুবহু (Bengali ফাইল শুধু বাংলা অক্ষরে নামে)। CDN নয়: ইন্টারনেট ছাড়াও demo তে একই চেহারা।
 - মাপ (মালিকের স্কেল): H1 28px 600; H2 20px 600; body 14px 400; caption 12px 400। line-height পুরনোটাই (body 1.7, heading 1.3)। h3 এর মাপ স্কেলে নেই, তাই h3 = H2 এর মাপ (20px 600)।
-- Sidebar এর লেখা স্কেলের বাইরে, ছবি থেকে মাপা (Plus Jakarta Sans এর cap-height 0.745 em, Pillow দিয়ে font render করে মাপা; ছবির বড় হাতের অক্ষরের উচ্চতা ÷ 0.745): "NewsLens" 18px 600 ("N" 13px উঁচু); "Data Intelligence" 13px 400; মেনু 15px 400 ("H" 11px); নাম 14px 600; role 13px 400।
+- Sidebar এর লেখা স্কেলের বাইরে, ছবি থেকে মাপা (Plus Jakarta Sans এর cap-height 0.745 em, Pillow দিয়ে font render করে মাপা; ছবির বড় হাতের অক্ষরের উচ্চতা ÷ 0.745): "NewsLens" 18px 600 ("N" 13px উঁচু); "Data Intelligence" 13px 400; মেনু 15px 400 ("H" 11px); নাম 14px 600; role 13px 400; avatar এর অক্ষর 18px 600 ("G" 14px উঁচু, (49–61, 805–818))। মেনুর লেখা সব 400, সক্রিয়টাও (ছবিতে আলাদা মোটা নয়)।
 
 ### U.৩ ছবি থেকে মাপা রং (প্যালেটের বাইরে)
 প্রতিটা `app.css` এর `:root` এ token। স্থানাঙ্ক ছবির pixel (x, y); "median" মানে ওই আয়তক্ষেত্রের প্রতি channel এর median।
@@ -405,6 +405,7 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 | `--sidebar-wave-2-end` | #152463 | নিচের ফিতার ডান দিক (84, 728) |
 | `--sidebar-line` | #132145 | ব্যবহারকারী কার্ডের ওপরের দাগ (120, 773) |
 | `--sidebar-text` | #F2F2F8 | মেনুর লেখা "Home" এর সবচেয়ে উজ্জ্বল ৮ pixel এর median |
+| `--sidebar-strong` | #FFFFFF | "NewsLens", নাম, সক্রিয় item আর avatar এর অক্ষর: সবচেয়ে উজ্জ্বল ৮ pixel এর median, যেমন "NewsLens" (93–184, 46–58); hover এও এটা |
 | `--sidebar-icon` | #D8E4FA | মেনুর icon (Home, 48–68 × 201–220) একইভাবে |
 | `--sidebar-tagline` | #BCC4E1 | "Data Intelligence" (93–186, 71–82) |
 | `--sidebar-role` | #A3ADCF | "User" (87–112, 817–826) |
@@ -414,8 +415,12 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 | `--logo-left-top` / `--logo-left-bottom` | #3A4DDE / #4144D9 | লোগোর বাঁ আকার, (45, 45) আর (42, 72) |
 | `--logo-middle` | #3F58E7 | লোগোর মাঝের দণ্ড (58, 70) |
 | `--logo-right-top` / `--logo-right-bottom` | #5B6EF6 / #4E61F3 | লোগোর ডান দণ্ড, (70, 42) আর (70, 78) |
-| `--blob-blue` | #7292FD | ওপর-ডানের blob এর সবচেয়ে গাঢ় নীল, median (1260–1263, 110–113) (bell icon আর "Dataset Loaded" chip বাদ দিয়ে) |
-| `--blob-violet` | #A7AEFC | blob এর বেগুনি-নীল অংশ, median (1215–1218, 50–53) |
+| `--blob-core` | #7291FD | blob এর সবচেয়ে গাঢ় নীল, median (1257–1262, 107–112) (এই সারির সব blob রং 6 × 6 median, কেন্দ্র বিন্দুটা; bell icon আর "Dataset Loaded" chip এড়িয়ে) |
+| `--blob-band` | #ADB3FD | বেগুনি-নীল ফিতার মাঝ (1215, 50) |
+| `--blob-band-top` | #C6C7FD | ফিতার ওপর-বাঁ, ল্যাভেন্ডার (1215, 20) |
+| `--blob-band-low` | #8CAFFD | ফিতার নিচ-বাঁ (1035, 200) |
+| `--blob-left` | #D4DDFD | বাঁয়ের হালকা ঢিবি (945, 110) |
+| `--blob-right` | #C9D5FD | ডানের হালকা ঢিবি (1350, 215) |
 | `--page-pill-bg` | #F0F3FE | পাতার pill "Data Story", median (360–375, 105–125) (পুরনো `--pill-bg` এর জায়গায়) |
 | `--page-pill-border` | #CFD6FA | pill এর কিনারা (380, 99) |
 | `--page-pill-icon` | #2C6EFB | pill এর icon, median (285–297, 108–122) |
@@ -459,7 +464,7 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - মেনু লেখা `--sidebar-text`, icon `--sidebar-icon`; hover এ লেখা আর icon সাদা (ছবির সক্রিয় লেখার রং; ছবিতে hover দেখানো নেই, তাই নতুন পটভূমি নয়)। সক্রিয় item: Primary pill, সাদা লেখা আর icon, `aria-current="page"`।
 - **ব্যবহারকারী কার্ড (login করা):** avatar (`--avatar`, সাদা বড় হাতের প্রথম অক্ষর), নাম = ইমেইলের `@` এর আগের অংশ (ইমেইল না থাকলে username; filter `accounts_extras.email_name`), নিচে role (`--sidebar-role`; superuser হলে "Superuser"), ডানে logout icon বোতাম (POST form, CSRF, `aria-label="Log out"`)। Guest এ একই জায়গায় "Log in" আর "Create account" বোতাম (Primary)।
 - Focus ring sidebar এর ভেতরে `--sidebar-text` রঙে (Primary গাঢ় নেভির ওপর মাত্র 2.66:1, দেখা যায় না); বাকি সব জায়গায় Primary।
-- **Blob:** `drawer-content` এর ওপর-ডানে একটা `<div class="page-blob" aria-hidden="true">`, `pointer-events: none`, শুধু CSS (দুটো radial-gradient: `--blob-violet` কেন্দ্র বাক্সের 52% / 16%, `--blob-blue` 58% / 36%, স্বচ্ছতায় মিলিয়ে যায়)। বাক্স 650 × 300px (ছবিতে blob x 880–1530, y 0–~300), সরু পর্দায় প্রস্থ 100% এর বেশি নয়। Home এর পুরনো `--glow` এর বদলে এটা।
+- **Blob:** `drawer-content` এর ওপর-ডানে একটা `<div class="page-blob" aria-hidden="true">`, `pointer-events: none`, শুধু CSS: background এ একটা inline SVG (data URL) যাতে ছবির blob এর তিনটা স্তর: বাঁয়ের হালকা ঢিবি (`--blob-left`), মাঝের বেগুনি-নীল ফিতা (radial gradient, কেন্দ্র (380, 107): `--blob-core` → `--blob-band-low` → `--blob-band` → `--blob-band-top`), ডানের হালকা ঢিবি (`--blob-right`); কিনারা 4px blur। আকার ছবির কিনারার বিন্দু ধরে আঁকা। বাক্স 650 × 300px (ছবিতে blob x 880–1530, y 0–300), সরু পর্দায় প্রস্থ 100% এর বেশি নয়; নিচে আর বাঁয়ে `mask-image` দিয়ে মিলিয়ে যায় (ছবিতে নিচের কিনারা card এ ঢাকা ছিল, সাইটে কাটা দাগ যাতে না দেখায়)। SVG CSS variable পড়তে পারে না, তাই রং `app.css` এ সরাসরি, token এর সমান রাখতে হবে। Home এর পুরনো `--glow` এর বদলে এটা।
 - **পাতার মাথা (U2 থেকে প্রতিটা পাতায়):** `.page-pill` (icon + পাতার নাম), H1 যার শেষ শব্দ `<span class="text-primary">` (যেমন "Explore Your <span>Dataset</span>"), নিচে বর্ণনার এক লাইন `--muted`।
 - **Card:** সাদা, 1px `--card-border`, `--radius-box` 12px, `--shadow-card`। (`.card-shadow` এখন এটাই দেয়।)
 - **Stat card (`.stat-card`, U2 তে Data Story):** tint পটভূমি (নীল / বেগুনি / সবুজ, বেগুনি আর সবুজে ওপর-বাঁ থেকে নিচ-ডানে gradient), 1px `--stat-border`, `--shadow-stat`, বাঁয়ে 76px গোল ব্যাজ, লেবেল, বড় সংখ্যা, caption।
@@ -498,8 +503,11 @@ Muted লেখা glow বা pill-bg এর উপর ৪.৫ এর খুব
 - §৫ drawer: সাদা পটভূমি, ডানে border, "বাংলা সংবাদ শ্রেণিবিন্যাস", logo নেই, Explore/Predict/Analyst group, বাঁ ৩px হলুদ দাগ, 264px → U.৪, U.৫। যা থাকে: checkbox drawer, `lg:drawer-open`, 72px rail, localStorage, Esc, hamburger, `aria-current` server থেকে, `<nav aria-label="Main">`, item ≥ 44px।
 - §৬ card এর ছায়া আর radius, table header base-200, "Gradient শুধু Home hero তে `--glow`" → U.৫ (blob সব পাতায়)।
 - ধাপ ১০ এর newspaper চেহারা (masthead, serif headline): U2+ এ নতুন চেহারায় আসবে; ততদিন পুরনো class থাকে কিন্তু নতুন font আর রঙে।
+- Home hero এর কিনারা পর্যন্ত টানা (`-mx-4 px-4 sm:-mx-6 sm:px-6`): glow নেই, তাই `.hero-glow` এ margin আর padding শূন্য (নতুন ডানের 23px এ −24px বেরিয়ে আড়াআড়ি scroll হতো)।
+- Sidebar এর collapse বোতাম (72px rail) থাকে, ছবিতে নেই: brand এর ডানে, sidebar এর ডান কিনারায়।
 
 ### U.৯ Contrast (WCAG, Python দিয়ে মাপা; কোনো রং বদলানো হয়নি, মালিক সিদ্ধান্ত নেবে)
-লেখা: Neutral 900 / Background 17.06, / সাদা 17.85, / table header 16.23; Neutral 600 / সাদা 4.76, / Background 4.55, / table header 4.33, / page pill 4.30, / stat tint নীল 4.06, বেগুনি 3.99, সবুজ 4.14; Primary / সাদা 6.29, / Background 6.01, / page pill 5.68; সাদা / Primary 6.29; sidebar লেখা / sidebar 14.99, / তরঙ্গ 11.32; tagline / sidebar 9.65; role / sidebar 7.51, / তরঙ্গ 6.66; সাদা নাম / sidebar 16.71; সাদা অক্ষর / avatar 4.61; Secondary / সাদা 4.23; Danger / সাদা 3.76; Success / সাদা 2.54; Accent / সাদা 2.43; Warning / সাদা 2.15; সাদা / Success 2.54; সাদা / Danger 3.76; Neutral 900 / Warning 8.31; সাদা / Neutral 900 17.85।
+লেখা: Neutral 900 / Background 17.06, / সাদা 17.85, / table header 16.23; Neutral 600 / সাদা 4.76, / Background 4.55, / table header 4.33, / page pill 4.30, / stat tint নীল 4.06, বেগুনি 3.99, সবুজ 4.14, / blob এর গাঢ় নীল 1.64 (Neutral 900 / blob 6.16); Primary / সাদা 6.29, / Background 6.01, / page pill 5.68; সাদা / Primary 6.29; sidebar লেখা / sidebar 14.99, / তরঙ্গ 11.32; tagline / sidebar 9.65; role / sidebar 7.51, / তরঙ্গ 6.66; সাদা নাম / sidebar 16.71; সাদা অক্ষর / avatar 4.61; Secondary / সাদা 4.23; Danger / সাদা 3.76; Success / সাদা 2.54; Accent / সাদা 2.43; Warning / সাদা 2.15; সাদা / Success 2.54; সাদা / Danger 3.76; Neutral 900 / Warning 8.31; সাদা / Neutral 900 17.85।
 লেখা নয় (≥ 3 দরকার): sidebar icon 13.05, logout icon 11.06, page pill icon 4.01; category বিন্দু সাদার ওপর: Business 7.38, International 4.17, Entertainment 4.23, Crime 3.76, Sports 2.54, Lifestyle 2.15, **Technology 2.02**; focus ring Primary / সাদা 6.29, / sidebar 2.66 (তাই sidebar এ `--sidebar-text`)।
 **৪.৫ এর নিচে ছোট লেখা (কোথায় ঘটতে পারে):** Neutral 600 caption table header (4.33), page pill (4.30) আর তিন stat tint এ (3.99–4.14); Success লেখা (2.54, যেমন পরিবর্তনের %); Danger লেখা (3.76, form error); সাদা লেখা Success (2.54) আর Danger (3.76) পটভূমিতে (badge, alert, `btn-error`); Secondary লেখা (4.23); Accent (2.43) আর Warning (2.15) লেখা হিসেবে ব্যবহার হয় না।
+**Blob এর ওপর লেখা:** desktop এ blob লেখার ডানে থাকে, কিন্তু সরু পর্দায় (যেমন 360px) পাতার শিরোনাম আর বর্ণনার পেছনে পড়ে; Neutral 600 বর্ণনা blob এর গাঢ় অংশে 1.64 পর্যন্ত নামে। বদলানো হয়নি, মালিক সিদ্ধান্ত নেবে।
