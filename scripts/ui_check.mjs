@@ -1,4 +1,6 @@
-// UI check with Playwright: step 10 (Home -> newspaper -> flip), step 13 (Data Story) and step 14 (Model Card, Fresh-data).
+// UI check with Playwright: step 10 (Home -> newspaper -> flip), step 13 (Data Story), step 14 (Model Card, Fresh-data)
+// U2 (History, Batch CSV, Log in: no side scroll, 44px targets, visible focus, Danger errors)
+// and U3 (the Data Story dashboard: 7 charts with the donut, Model Card and Fresh-data cards).
 // Not a unit test: it drives a running site.
 //
 // How to run (Playwright is NOT in frontend/package.json on purpose):
@@ -14,19 +16,19 @@
 //        set PLAYWRIGHT_DIR=C:\tools\pw
 //        node scripts/ui_check.mjs --base http://127.0.0.1:8000 --user demo_user --password <pw>
 //      Options: --out <folder for screenshots> (default: <temp>/newslens-ui-check), --browsers chromium,firefox,
-//               --pages home,result,story,modelcard,fresh (default: all; story and modelcard need no login),
+//               --pages home,result,story,modelcard,fresh,history,batch,login (default: all; story, modelcard and login need no login),
 //               --analyst <user with the analyst role, same password> (default demo_analyst, for fresh)
 // It prints OK/FAIL per check and exits with 1 if anything failed. It creates a few predictions for the user.
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
 const BASE = arg("base", "http://127.0.0.1:8000"), USER = arg("user", "demo_user"), PASSWORD = arg("password");
 const OUT = arg("out", join(tmpdir(), "newslens-ui-check")), BROWSERS = arg("browsers", "chromium,firefox").split(",");
-const PAGES = arg("pages", "home,result,story,modelcard,fresh").split(","), ANALYST = arg("analyst", "demo_analyst");
-if (!process.env.PLAYWRIGHT_DIR || (!PASSWORD && PAGES.some((p) => p !== "story" && p !== "modelcard"))) {
+const PAGES = arg("pages", "home,result,story,modelcard,fresh,history,batch,login").split(","), ANALYST = arg("analyst", "demo_analyst");
+if (!process.env.PLAYWRIGHT_DIR || (!PASSWORD && PAGES.some((p) => !["story", "modelcard", "login"].includes(p)))) {
   console.error("Set PLAYWRIGHT_DIR and pass --password (see the comment at the top of this file).");
   process.exit(2);
 }
@@ -213,7 +215,15 @@ async function storyChecks(browser, name) {
   await page.goto(`${BASE}/story/`);
   await chartsDrawn(page);
   const boxes = await page.evaluate(() => [...document.querySelectorAll("[data-chart]")].map((el) => !el.querySelector(".story-chart-fallback")));
-  check(boxes.length === 6 && boxes.every(Boolean), `${name}: Data Story draws 6 charts`);
+  check(boxes.length === 7 && boxes.every(Boolean), `${name}: Data Story draws 7 charts (6 and the U3 donut)`);
+  const donut = await page.evaluate(() => ({
+    middle: [...document.querySelectorAll('[data-chart="category-balance"] .annotation-text')].map((t) => t.textContent),
+    total: document.querySelector("[data-balance-total]").textContent,
+    target: !!document.querySelector(document.querySelector("#category-balance .card-link").getAttribute("href")),
+  }));
+  check(donut.middle[0] === donut.total && donut.middle[1] === "articles" && !donut.middle.join().includes("%"),
+    `${name}: the donut's middle shows the real total (${donut.middle.join(" ")}), not "~25% per class"`);
+  check(donut.target, `${name}: "View Details" goes to a part of the page that exists`);
   check(await page.evaluate(() => [...document.querySelectorAll("[data-apply]")].every((b) => b.hidden)), `${name}: with JS the Apply buttons are hidden`);
 
   for (const w of WIDTHS) {
@@ -230,11 +240,24 @@ async function storyChecks(browser, name) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(500);
 
-  const cells = await page.evaluate(() => [...document.querySelectorAll('[data-chart="confusion-matrix"] .annotation-text')]
-    .map((t) => [parseFloat(t.textContent), getComputedStyle(t).fill]));
-  const white = "rgb(255, 255, 255)", ink = "rgb(27, 31, 42)";
-  check(cells.length === 49 && cells.every(([pct, fill]) => fill === (pct >= 61 ? white : ink)),
-    `${name}: heatmap text is white on dark cells (>= 61%) and ink on light ones (${cells.filter(([, f]) => f === white).length} white)`);
+  // Each heatmap cell's text is whichever of white and ink has more contrast on that cell (colours from the CSS tokens).
+  const heat = await page.evaluate(() => {
+    const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const probe = document.createElement("span"); document.body.append(probe);
+    const rgb = (c) => { probe.style.color = c; return getComputedStyle(probe).color.match(/\d+/g).slice(0, 3).map(Number); };
+    const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    const light = rgb(css("--color-base-100")), dark = rgb(css("--color-primary"));
+    const white = rgb(css("--color-primary-content")), ink = rgb(css("--color-base-content"));
+    const cells = [...document.querySelectorAll('[data-chart="confusion-matrix"] .annotation-text')].map((t) => {
+      const pct = parseFloat(t.textContent), cell = light.map((v, i) => Math.round(v + (dark[i] - v) * pct / 100));
+      const want = ratio(white, cell) > ratio(ink, cell) ? white : ink;
+      return rgb(getComputedStyle(t).fill).join() === want.join();
+    });
+    probe.remove();
+    return { count: cells.length, good: cells.filter(Boolean).length };
+  });
+  check(heat.count === 49 && heat.good === 49, `${name}: heatmap text takes the better of white and ink on each cell (${heat.good} of ${heat.count})`);
 
   const lengths = (query) => page.waitForResponse((r) => r.url().includes("/api/story/article-length-bins/") && r.url().includes(query));
   await Promise.all([lengths("category=Sports"), page.selectOption("#lengths-category", "Sports")]);
@@ -263,6 +286,7 @@ async function storyChecks(browser, name) {
     document.querySelector("#words-category").value, document.querySelectorAll("[data-length-rows] tr[data-bin]").length]);
   check(kept.join() === "Sports,100,Crime,15", `${name}: a reload keeps the choices from the URL (${kept})`);
   check(errors.length === 0, `${name}: no script errors on the Data Story (${errors.join(" | ")})`);
+  await targetsAndFocus(page, name, "Data Story");
   await ctx.close();
 
   const blocked = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -271,7 +295,9 @@ async function storyChecks(browser, name) {
   await b.goto(`${BASE}/story/`);
   await b.waitForTimeout(1500);
   const fallbacks = await b.evaluate(() => [...document.querySelectorAll(".story-chart-fallback")].filter((p) => p.offsetParent).length);
-  check(fallbacks === 6, `${name}: without Plotly each chart box says it could not load (${fallbacks})`);
+  check(fallbacks === 7, `${name}: without Plotly each chart box says it could not load (${fallbacks})`);
+  const numbers = await b.evaluate(() => document.querySelectorAll("details table tbody tr").length);
+  check(numbers > 0, `${name}: without Plotly the numbers tables are still there (${numbers} rows)`);
   await blocked.close();
 
   const nojs = await browser.newContext({ viewport: { width: 360, height: 800 }, javaScriptEnabled: false });
@@ -285,6 +311,13 @@ async function storyChecks(browser, name) {
   }));
   check(plain.rows === 15 && plain.hash === "#article-lengths" && plain.scroll,
     `${name} 360px: without JS, Apply reloads the table at #article-lengths (${plain.rows} rows)`);
+  const nojsTables = await n.evaluate(() => ({
+    overview: document.querySelectorAll("#split-counts tbody tr").length,
+    donut: document.querySelector("[data-balance-total]").textContent,
+    quick: document.querySelector('[data-quick="ratio"]').textContent,
+  }));
+  check(nojsTables.overview === 3 && /\d/.test(nojsTables.donut) && /%/.test(nojsTables.quick),
+    `${name} 360px: without JS the split table, the donut's numbers and Quick Info are there (${JSON.stringify(nojsTables)})`);
   await n.screenshot({ path: join(OUT, `${name}_story_nojs_360.png`), fullPage: true });
   await nojs.close();
 }
@@ -312,6 +345,8 @@ async function modelCardChecks(browser, name) {
   const yRange = await page.evaluate(() => document.querySelector('[data-chart="model-comparison"]').layout.yaxis.range);
   check(yRange[0] === 0, `${name}: comparison y axis starts at 0`);
   await widthChecks(page, name, "Model Card");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await targetsAndFocus(page, name, "Model Card");
   check(errors.length === 0, `${name}: Model Card has no console errors ${errors.join(" | ")}`);
   await ctx.close();
 }
@@ -324,6 +359,91 @@ async function freshChecks(browser, name) {
   check(response.status() === 200, `${name}: Fresh-data is 200 for ${ANALYST}`);
   check(await page.locator("[data-fresh-row]").count() > 0, `${name}: Fresh-data lists rows`);
   await widthChecks(page, name, "Fresh-data");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await targetsAndFocus(page, name, "Fresh-data");
+  await ctx.close();
+}
+
+// U2 (DESIGN.md U.10): every control in <main> is at least 44px high, and Tab shows a focus ring.
+async function targetsAndFocus(page, name, label) {
+  const small = await page.evaluate(() => [...document.querySelectorAll(
+    "main a.btn, main button:not([hidden]), main .tab, main .cell-link, main .card-link, main input:not([type=hidden]), main select, main textarea")]
+    .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 44)
+    .map((el) => `${el.tagName.toLowerCase()} "${(el.textContent || el.name).trim().slice(0, 20)}" ${Math.round(el.getBoundingClientRect().height)}px`));
+  check(small.length === 0, `${name}: ${label} controls are at least 44px high ${small.join(", ")}`);
+  await page.focus("main a, main button, main input:not([type=hidden])");
+  await page.keyboard.press("Tab");
+  const ring = await page.evaluate(() => {
+    const cs = getComputedStyle(document.activeElement);
+    return document.activeElement.matches(":focus-visible") && cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2;
+  });
+  check(ring, `${name}: ${label} shows a focus ring on Tab`);
+}
+
+async function pageChecks(page, name, label, path) {
+  for (const w of WIDTHS) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto(`${BASE}${path}`);
+    check(await noSideScroll(page), `${name} ${w}px: ${label} has no horizontal scroll`);
+    await page.screenshot({ path: join(OUT, `${name}_${label.toLowerCase().replace(/\W+/g, "-")}_${w}.png`), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE}${path}`);
+  await targetsAndFocus(page, name, label);
+}
+
+async function historyChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await login(page);
+  await classify(page, bangla(40));  // at least one row in the table
+  await pageChecks(page, name, "History", "/predict/history/");
+  check(await page.locator("main table .cell-link").count() > 0, `${name}: History lists predictions`);
+  await ctx.close();
+}
+
+async function batchChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await login(page);
+  const file = join(OUT, "ui_check_batch.csv");  // one good row and one too short, so the error cell shows
+  writeFileSync(file, `text\n"${bangla(30)}"\n"${bangla(5)}"\n`);
+  await page.goto(`${BASE}/predict/batch/`);
+  await page.setInputFiles("input[type=file]", file);
+  await page.click("form.form-fields button[type=submit]");
+  await page.waitForURL(/\/predict\/batch\/\d+\/$/);
+  const job = new URL(page.url()).pathname;
+  check(await page.locator(".page-head .badge-success").count() === 1, `${name}: a finished job shows the Success badge`);
+  const errorCell = await page.evaluate(() => {
+    const el = document.querySelector("main td .text-error");
+    const danger = getComputedStyle(document.documentElement).getPropertyValue("--color-error").trim();
+    const probe = document.createElement("span"); probe.style.color = danger; document.body.append(probe);
+    const same = el && getComputedStyle(el).color === getComputedStyle(probe).color; probe.remove();
+    return !!el && el.textContent.trim().startsWith("⚠") && same;
+  });
+  check(errorCell, `${name}: a row error starts with ⚠ in the Danger colour`);
+  await pageChecks(page, name, "Batch CSV", "/predict/batch/");
+  await pageChecks(page, name, "Batch job", job);
+  await ctx.close();
+}
+
+async function loginChecks(browser, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await pageChecks(page, name, "Log in", "/login/");
+  await page.fill("#id_username", "nobody-here");
+  await page.fill("#id_password", "wrong-password-1");
+  await page.click("form.form-fields button[type=submit]");
+  const error = await page.evaluate(() => {
+    const el = document.querySelector(".form-fields .errorlist li");
+    if (!el) return null;
+    const danger = getComputedStyle(document.documentElement).getPropertyValue("--color-error").trim();
+    const probe = document.createElement("span"); probe.style.color = danger; document.body.append(probe);
+    const same = getComputedStyle(el).color === getComputedStyle(probe).color; probe.remove();
+    return { icon: getComputedStyle(el, "::before").content, same };
+  });
+  check(error && error.icon.includes("⚠") && error.same, `${name}: a wrong password shows ⚠ and the message in the Danger colour`);
+  await pageChecks(page, name, "Create account", "/register/");
   await ctx.close();
 }
 
@@ -334,6 +454,9 @@ for (const name of BROWSERS) {
   if (PAGES.includes("story")) await storyChecks(browser, name);
   if (PAGES.includes("modelcard")) await modelCardChecks(browser, name);
   if (PAGES.includes("fresh")) await freshChecks(browser, name);
+  if (PAGES.includes("history")) await historyChecks(browser, name);
+  if (PAGES.includes("batch")) await batchChecks(browser, name);
+  if (PAGES.includes("login")) await loginChecks(browser, name);
   await browser.close();
 }
 console.log(`\nscreenshots: ${OUT}\nfailures: ${failures}`);

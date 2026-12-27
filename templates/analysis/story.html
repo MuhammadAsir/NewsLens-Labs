@@ -3,72 +3,171 @@
 {% block title %}Data Story - Bangla NewsLens{% endblock %}
 
 {% block content %}
-  <h1>Data Story</h1>
-  <p class="text-muted mt-1">The dataset behind NewsLens and how the models score on it</p>
+  <div class="page-head">
+    <span class="page-pill"><i class="bi bi-database-fill" aria-hidden="true"></i>Data Story</span>
+    <h1>Explore Your <span class="h1-accent">Dataset</span></h1>
+    <p class="text-muted">Understand the data, explore the distribution and see the model performance.</p>
+  </div>
 
   {% if unavailable %}
-    <div role="alert" class="alert alert-error message mt-6">
+    <div role="alert" class="alert alert-error message">
       <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
       <span>The Data Story is not available right now.</span>
     </div>
   {% else %}
 
-  {# 1. Dataset size: a table, not counted as a chart #}
-  <section id="split-counts" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="split-counts-title">
-    <h2 id="split-counts-title" class="font-heading">Dataset size</h2>
-    <p class="text-muted mt-1">Articles in each split before and after cleaning</p>
-    <div class="mt-4 overflow-x-auto">
-      <table class="table">
-        <thead class="bg-base-200">
-          <tr><th scope="col">Split</th><th scope="col" class="text-right">Original</th><th scope="col" class="text-right">After cleaning</th></tr>
-        </thead>
-        <tbody>
-          {% for row in splits %}
-            <tr>
-              <th scope="row">{{ row.split|capfirst }}</th>
-              <td class="text-right tabular-nums">{{ row.original_rows|floatformat:"g" }}</td>
-              <td class="text-right tabular-nums">{{ row.cleaned_rows|floatformat:"g" }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  {# Stat cards (DESIGN.md U.11): every number is added up from split_counts.csv when the page is made #}
+  <section class="stat-row" aria-label="Dataset in numbers">
+    <div class="stat-card" data-tone="blue">
+      <span class="stat-badge" aria-hidden="true"><i class="bi bi-database-fill"></i></span>
+      <dl class="stat-text">
+        <dt class="stat-label">Dataset Size</dt>
+        <dd class="stat-number" data-stat="splits">{{ overview.split_count }}</dd>
+        <dd class="stat-caption">Total splits</dd>
+      </dl>
     </div>
-    {% include "analysis/story_text.html" with text=texts.split_counts %}
+    <div class="stat-card" data-tone="violet">
+      <span class="stat-badge" aria-hidden="true"><i class="bi bi-flask-fill"></i></span>
+      <dl class="stat-text">
+        <dt class="stat-label">Original Samples</dt>
+        <dd class="stat-number" data-stat="original">{{ overview.original_rows|floatformat:"g" }}</dd>
+        <dd class="stat-caption">Before cleaning</dd>
+      </dl>
+    </div>
+    <div class="stat-card" data-tone="green">
+      <span class="stat-badge" aria-hidden="true"><i class="bi bi-check-circle-fill"></i></span>
+      <dl class="stat-text">
+        <dt class="stat-label">After Cleaning</dt>
+        <dd class="stat-number" data-stat="cleaned">{{ overview.cleaned_rows|floatformat:"g" }}</dd>
+        <dd class="stat-caption change" data-stat="change">{% include "analysis/change.html" with value=overview.change_percent size=overview.change_size signed=True %}</dd>
+      </dl>
+    </div>
   </section>
 
-  {# 2. Category balance #}
-  <section id="category-counts" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="category-counts-title">
-    <h2 id="category-counts-title" class="font-heading">Category balance</h2>
-    <p class="text-muted mt-1">Share of each category in each split</p>
-    <div class="story-chart mt-4" data-chart="category-counts" role="img"
-         aria-label="Stacked bar chart: the share of each category in the train, validation and test splits">
-      <p class="story-chart-fallback text-muted">The chart could not load. The numbers are below.</p>
-    </div>
-    <details class="mt-4">
-      <summary>Show the numbers</summary>
-      <div class="mt-2 overflow-x-auto">
-        <table class="table">
-          <thead class="bg-base-200">
-            <tr><th scope="col">Category</th>{% for name in split_names %}<th scope="col" class="text-right">{{ name|capfirst }}</th>{% endfor %}</tr>
-          </thead>
-          <tbody>
-            {% for row in balance_rows %}
-              <tr>
-                <th scope="row" class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.category|category_key }}" aria-hidden="true"></span> {{ row.category }}</th>
-                {% for count, percent in row.cells %}<td class="text-right tabular-nums whitespace-nowrap">{{ count|floatformat:"g" }} ({{ percent }}%)</td>{% endfor %}
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </details>
-    {% include "analysis/story_text.html" with text=texts.category_counts %}
-  </section>
+  <div class="dash-grid">
+    <div class="dash-col">
+      {# 1. Dataset size: a table, not counted as a chart #}
+      <section id="split-counts" class="dash-card" aria-labelledby="split-counts-title">
+        <div class="dash-card-head">
+          <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+          <h2 id="split-counts-title">Dataset Overview</h2>
+        </div>
+        <div class="overview-table-wrap">
+          <table class="overview-table">
+            <colgroup><col style="width: 33.5%"><col style="width: 24.7%"><col style="width: 27%"><col style="width: 14.8%"></colgroup>
+            <thead>
+              <tr><th scope="col">Split</th><th scope="col">Original</th><th scope="col">After Cleaning</th><th scope="col">Change</th></tr>
+            </thead>
+            <tbody>
+              {% for row in overview.splits %}
+                <tr>
+                  <th scope="row"><span class="split-dot" data-split="{{ row.split }}" aria-hidden="true"></span>{{ row.split|capfirst }}</th>
+                  <td>{{ row.original_rows|floatformat:"g" }}</td>
+                  <td>{{ row.cleaned_rows|floatformat:"g" }}</td>
+                  <td class="change">{% include "analysis/change.html" with value=row.change_percent size=row.change_size %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% include "analysis/story_text.html" with text=texts.split_counts %}
+      </section>
 
+      {# 2. Category balance per split: 100% stacked bars #}
+      <section id="category-counts" class="dash-card dash-card-small" aria-labelledby="category-counts-title">
+        <div class="dash-card-head">
+          <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+          <h2 id="category-counts-title">Class Distribution</h2>
+          <ul class="chart-legend" aria-label="Category colours">
+            {% for name in categories reversed %}<li><span class="cat-dot" data-cat="{{ name|category_key }}" aria-hidden="true"></span>{{ name }}</li>{% endfor %}
+          </ul>
+        </div>
+        <div class="story-chart story-chart-short" data-chart="category-counts" role="img"
+             aria-label="Stacked bar chart: the share of each category in the train, validation and test splits">
+          <p class="story-chart-fallback text-muted">The chart could not load. The numbers are below.</p>
+        </div>
+        <details class="mt-4">
+          <summary>Show the numbers</summary>
+          <div class="mt-2 overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr><th scope="col">Category</th>{% for name in split_names %}<th scope="col" class="text-right">{{ name|capfirst }}</th>{% endfor %}</tr>
+              </thead>
+              <tbody>
+                {% for row in balance_rows %}
+                  <tr>
+                    <th scope="row" class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.category|category_key }}" aria-hidden="true"></span> {{ row.category }}</th>
+                    {% for count, percent in row.cells %}<td class="text-right tabular-nums whitespace-nowrap">{{ count|floatformat:"g" }} ({{ percent }}%)</td>{% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        {% include "analysis/story_text.html" with text=texts.category_counts %}
+      </section>
+    </div>
+
+    <div class="dash-col">
+      {# All splits together: a donut. Its middle shows the real total, not the mockup's "~25% per class". #}
+      <section id="category-balance" class="dash-card" aria-labelledby="category-balance-title">
+        <div class="dash-card-head">
+          <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
+          <h2 id="category-balance-title">Category Balance</h2>
+          <a class="card-link" href="#category-counts">View Details <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="balance">
+          <div class="story-chart donut" data-chart="category-balance" role="img"
+               aria-label="Donut chart: the share of each category in all {{ overview.articles|floatformat:'g' }} articles">
+            <p class="story-chart-fallback text-muted">The chart could not load. The numbers are below.</p>
+          </div>
+          <ul class="balance-legend" aria-label="Category colours">
+            {% for row in overview.categories reversed %}<li><span class="cat-dot" data-cat="{{ row.category|category_key }}" aria-hidden="true"></span>{{ row.category }}</li>{% endfor %}
+          </ul>
+        </div>
+        <details class="mt-4">
+          <summary>Show the numbers</summary>
+          <div class="mt-2 overflow-x-auto">
+            <table class="table">
+              <thead><tr><th scope="col">Category</th><th scope="col" class="text-right">Articles</th><th scope="col" class="text-right">Share</th></tr></thead>
+              <tbody>
+                {% for row in overview.categories reversed %}
+                  <tr>
+                    <th scope="row" class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ row.category|category_key }}" aria-hidden="true"></span> {{ row.category }}</th>
+                    <td class="text-right tabular-nums">{{ row.count|floatformat:"g" }}</td>
+                    <td class="text-right tabular-nums">{{ row.percent }}%</td>
+                  </tr>
+                {% endfor %}
+                <tr><th scope="row">Total</th><td class="text-right tabular-nums" data-balance-total>{{ overview.articles|floatformat:"g" }}</td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        {{ balance|json_script:"category-balance-data" }}
+      </section>
+
+      <section id="quick-info" class="dash-card quick-info" aria-labelledby="quick-info-title">
+        <div class="dash-card-head">
+          <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+          <h2 id="quick-info-title">Quick Info</h2>
+        </div>
+        <ul class="quick-list">
+          <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Cleaned Successfully</span><span class="quick-value font-semibold" data-quick="cleaned">{{ overview.cleaned_rows|floatformat:"g" }} samples</span></li>
+          <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Split Ratio</span><span class="quick-value" data-quick="ratio">{% for value in overview.split_ratio %}{{ value }}%{% if not forloop.last %} / {% endif %}{% endfor %}</span></li>
+          <li><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Task</span><span class="quick-value">Text Classification</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="dash-stack">
   {# 3. Article length (interactive) #}
-  <section id="article-lengths" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="article-lengths-title">
-    <h2 id="article-lengths-title" class="font-heading">Article length</h2>
-    <p class="text-muted mt-1">Words are counted the way the model counts them</p>
+  <section id="article-lengths" class="dash-card" aria-labelledby="article-lengths-title">
+    <div class="dash-card-head">
+      <i class="bi bi-text-paragraph" aria-hidden="true"></i>
+      <h2 id="article-lengths-title">Article length</h2>
+    </div>
+    <p class="text-muted">Words are counted the way the model counts them</p>
     <form method="get" action="#article-lengths" class="story-controls mt-4" data-story-form="article-length-bins">
       <input type="hidden" name="words_category" value="{{ words.category }}">
       <div>
@@ -110,7 +209,7 @@
       <summary>Show the numbers</summary>
       <div class="mt-2 overflow-x-auto">
         <table class="table">
-          <thead class="bg-base-200"><tr><th scope="col">Words</th><th scope="col" class="text-right">Articles</th></tr></thead>
+          <thead><tr><th scope="col">Words</th><th scope="col" class="text-right">Articles</th></tr></thead>
           <tbody data-length-rows>
             {% for item in lengths.bins %}
               <tr data-bin><td class="tabular-nums">{{ item.start|floatformat:"g" }}–{{ item.end|floatformat:"g" }}</td><td class="text-right tabular-nums">{{ item.count|floatformat:"g" }}</td></tr>
@@ -124,9 +223,12 @@
   </section>
 
   {# 4. Top words per category (interactive) #}
-  <section id="top-words" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="top-words-title">
-    <h2 id="top-words-title" class="font-heading">Top words per category</h2>
-    <p class="text-muted mt-1">Training articles only. Common words were removed</p>
+  <section id="top-words" class="dash-card" aria-labelledby="top-words-title">
+    <div class="dash-card-head">
+      <i class="bi bi-fonts" aria-hidden="true"></i>
+      <h2 id="top-words-title">Top words per category</h2>
+    </div>
+    <p class="text-muted">Training articles only. Common words were removed</p>
     <form method="get" action="#top-words" class="story-controls mt-4" data-story-form="top-words">
       <input type="hidden" name="lengths_bin" value="{{ lengths.bin }}">
       <input type="hidden" name="lengths_max" value="{{ lengths.max }}">
@@ -149,7 +251,7 @@
       <summary>Show the numbers</summary>
       <div class="mt-2 overflow-x-auto">
         <table class="table">
-          <thead class="bg-base-200"><tr><th scope="col">Word</th><th scope="col" class="text-right">Times in training articles</th></tr></thead>
+          <thead><tr><th scope="col">Word</th><th scope="col" class="text-right">Times in training articles</th></tr></thead>
           <tbody data-word-rows>
             {% for item in words.words %}
               <tr data-word><td lang="bn">{{ item.word }}</td><td class="text-right tabular-nums">{{ item.count|floatformat:"g" }}</td></tr>
@@ -162,9 +264,12 @@
   </section>
 
   {# 5. Confusion matrix #}
-  <section id="confusion-matrix" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="confusion-matrix-title">
-    <h2 id="confusion-matrix-title" class="font-heading">Confusion matrix</h2>
-    <p class="text-muted mt-1">Test split. Each row is one true category; each cell is the share of its articles given that prediction</p>
+  <section id="confusion-matrix" class="dash-card" aria-labelledby="confusion-matrix-title">
+    <div class="dash-card-head">
+      <i class="bi bi-grid-3x3" aria-hidden="true"></i>
+      <h2 id="confusion-matrix-title">Confusion matrix</h2>
+    </div>
+    <p class="text-muted">Test split. Each row is one true category; each cell is the share of its articles given that prediction</p>
     {# At least 560px wide; on a narrow screen it scrolls sideways inside the card, like a table (DESIGN.md) #}
     <div class="mt-4 overflow-x-auto" tabindex="0" role="region" aria-label="Confusion matrix chart, scrolls sideways on narrow screens">
       <div class="story-chart story-chart-tall story-chart-wide" data-chart="confusion-matrix" role="img"
@@ -176,7 +281,7 @@
       <summary>Show the numbers</summary>
       <div class="mt-2 overflow-x-auto">
         <table class="table">
-          <thead class="bg-base-200">
+          <thead>
             <tr><th scope="col">True \ Predicted</th>{% for name in categories %}<th scope="col" class="text-right">{{ name }}</th>{% endfor %}</tr>
           </thead>
           <tbody>
@@ -194,9 +299,12 @@
   </section>
 
   {# 6. Precision, recall and F1 #}
-  <section id="category-scores" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="category-scores-title">
-    <h2 id="category-scores-title" class="font-heading">Precision, recall and F1 per category</h2>
-    <p class="text-muted mt-1">Test split. The axis starts at 0.5</p>
+  <section id="category-scores" class="dash-card" aria-labelledby="category-scores-title">
+    <div class="dash-card-head">
+      <i class="bi bi-bullseye" aria-hidden="true"></i>
+      <h2 id="category-scores-title">Precision, recall and F1 per category</h2>
+    </div>
+    <p class="text-muted">Test split. The axis starts at 0.5</p>
     <div class="story-chart story-chart-tall mt-4" data-chart="category-scores" role="img"
          aria-label="Dot plot: precision, recall and F1 for each category">
       <p class="story-chart-fallback text-muted">The chart could not load. The numbers are below.</p>
@@ -205,7 +313,7 @@
       <summary>Show the numbers</summary>
       <div class="mt-2 overflow-x-auto">
         <table class="table">
-          <thead class="bg-base-200">
+          <thead>
             <tr><th scope="col">Category</th><th scope="col" class="text-right">Precision</th><th scope="col" class="text-right">Recall</th><th scope="col" class="text-right">F1</th><th scope="col" class="text-right">Test articles</th></tr>
           </thead>
           <tbody>
@@ -226,12 +334,16 @@
   </section>
 
   {# 7. LSTM and Logistic Regression #}
-  <section id="model-comparison" class="card card-shadow mt-6 border border-base-300 bg-base-100 p-6" aria-labelledby="model-comparison-title">
-    <h2 id="model-comparison-title" class="font-heading">LSTM and Logistic Regression</h2>
-    <p class="text-muted mt-1">Test accuracy and accuracy on {{ comparison.fresh_articles }} fresh articles</p>
+  <section id="model-comparison" class="dash-card" aria-labelledby="model-comparison-title">
+    <div class="dash-card-head">
+      <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+      <h2 id="model-comparison-title">LSTM and Logistic Regression</h2>
+    </div>
+    <p class="text-muted">Test accuracy and accuracy on {{ comparison.fresh_articles }} fresh articles</p>
     {% include "analysis/model_comparison_chart.html" %}
     {% include "analysis/story_text.html" with text=texts.model_comparison %}
   </section>
+  </div>
   {% endif %}
 {% endblock %}
 

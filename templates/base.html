@@ -4,9 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Bangla NewsLens{% endblock %}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@600;700&family=Source+Serif+4:wght@600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="{% static 'css/app.built.css' %}">
   <script src="{% static 'js/drawer.js' %}" defer></script>
@@ -16,8 +13,10 @@
   <div class="drawer lg:drawer-open">
     <input id="app-drawer" type="checkbox" class="drawer-toggle">
 
-    <div class="drawer-content flex min-h-screen flex-col">
-      <header class="flex items-center gap-2 border-b border-base-300 bg-base-100 px-3 py-2 lg:hidden">
+    <div class="drawer-content relative flex min-h-screen flex-col">
+      {# Soft blue and violet shapes at the top right (DESIGN.md U.5): decoration only. #}
+      <div class="page-blob" aria-hidden="true"></div>
+      <header class="flex items-center gap-2 border-b border-base-300 px-3 py-2 lg:hidden">
         <label for="app-drawer" class="btn btn-square btn-ghost drawer-button lg:hidden" aria-label="open sidebar"
                tabindex="0" role="button" data-drawer-button>
           <i class="bi bi-list text-2xl" aria-hidden="true"></i>
@@ -25,7 +24,7 @@
         <span class="font-heading text-lg font-bold">NewsLens</span>
       </header>
 
-      <main id="main" class="w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      <main id="main" class="app-main w-full flex-1 px-4 py-6 sm:px-6">
         {% if messages %}
           <div class="mb-6 flex flex-col gap-2">
             {% for message in messages %}

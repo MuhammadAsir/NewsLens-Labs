@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block title %}History - Bangla NewsLens{% endblock %}
 {% block content %}
-  <h1>History</h1>
-  <p class="text-muted mt-1">Your own predictions, newest first</p>
+  <section class="page-head">
+    <p class="page-pill"><i class="bi bi-clock" aria-hidden="true"></i>History</p>
+    <h1><span class="h1-accent">History</span></h1>
+    <p class="text-muted">Your own predictions, newest first</p>
+  </section>
 
-  <nav aria-label="Filter by category" class="mt-6 flex flex-wrap gap-2">
+  <nav aria-label="Filter by category" class="flex flex-wrap gap-2">
     {# Buttons, not pills: touch targets must be at least 44px. The chosen filter is the primary button. #}
     <a href="{% url 'history' %}" class="btn {% if category %}border-base-300 bg-base-100{% else %}btn-primary{% endif %}"
        {% if not category %}aria-current="page"{% endif %}>All</a>
@@ -18,7 +21,7 @@
     <div class="card card-shadow mt-6 border border-base-300 bg-base-100">
       <div class="overflow-x-auto">
         <table class="table">
-          <thead class="bg-base-200">
+          <thead>
             <tr>
               <th scope="col">Date</th>
               <th scope="col">Text</th>
@@ -30,7 +33,7 @@
             {% for prediction in page.object_list %}
               <tr>
                 <td class="whitespace-nowrap tabular-nums">{{ prediction.created_at|date:"j M Y, H:i" }}</td>
-                <td class="whitespace-nowrap"><a class="link" lang="bn" href="{% url 'prediction_detail' prediction.pk %}">{{ prediction.text|truncatechars:80 }}</a></td>
+                <td class="whitespace-nowrap"><a class="link cell-link" lang="bn" href="{% url 'prediction_detail' prediction.pk %}">{{ prediction.text|truncatechars:80 }}</a></td>
                 <td class="whitespace-nowrap"><span class="cat-dot" data-cat="{{ prediction.category_key }}" aria-hidden="true"></span> {{ prediction.category }}</td>
                 <td class="text-right tabular-nums">{{ prediction.confidence_percent }}%</td>
               </tr>

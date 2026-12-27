@@ -15,7 +15,8 @@ from predictor.constants import CATEGORIES
 
 PLOTLY_SRC = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.1/plotly.min.js"
 PLOTLY_SRI = "sha384-2dY9TdhIWbG8s33TJPPNN2Yo8Bn2ix8Ju4MmH3wjMYGsISIpKhitUz5QB1NO15i4"
-SECTIONS = ["Dataset size", "Category balance", "Article length", "Top words per category",
+# In page order (UI refresh U3): the mockup's two columns come one after the other in the HTML.
+SECTIONS = ["Dataset Overview", "Class Distribution", "Category Balance", "Quick Info", "Article length", "Top words per category",
             "Confusion matrix", "Precision, recall and F1 per category", "LSTM and Logistic Regression"]
 
 
@@ -47,10 +48,10 @@ class StoryPageTests(SimpleTestCase):
         self.assertIn('href="/story/" class="nav-link', html)
         self.assertRegex(html, r'data-tip="Data Story"\s+aria-current="page"')
 
-    def test_six_charts_with_role_img_and_a_label(self):
+    def test_seven_charts_with_role_img_and_a_label(self):  # six charts and the U3 donut
         html = self.page().content.decode()
         charts = re.findall(r'<div[^>]*class="story-chart[^"]*"[^>]*>', html)
-        self.assertEqual(len(charts), 6)
+        self.assertEqual(len(charts), 7)
         for chart in charts:
             self.assertIn('role="img"', chart)
             self.assertRegex(chart, r'aria-label="[^"]+"')
@@ -67,14 +68,59 @@ class StoryPageTests(SimpleTestCase):
 
     def test_every_chart_has_a_numbers_table_and_a_load_failure_text(self):
         html = self.page().content.decode()
-        self.assertEqual(html.count("<summary>Show the numbers</summary>"), 6)
-        self.assertEqual(html.count("The chart could not load. The numbers are below."), 6)
+        self.assertEqual(html.count("<summary>Show the numbers</summary>"), 7)
+        self.assertEqual(html.count("The chart could not load. The numbers are below."), 7)
 
     def test_dataset_size_table(self):
         html = self.section(self.page().content.decode(), "split-counts")
         for row in story.split_counts()["splits"]:
             self.assertIn(grouped(row["original_rows"]), html)
             self.assertIn(grouped(row["cleaned_rows"]), html)
+
+    def test_page_head_and_stat_cards_are_added_up_from_the_file(self):
+        html = self.page().content.decode()
+        self.assertIn('<h1>Explore Your <span class="h1-accent">Dataset</span></h1>', html)
+        self.assertIn("Understand the data, explore the distribution and see the model performance.", html)
+        splits = story.split_counts()["splits"]
+        original = sum(s["original_rows"] for s in splits)
+        cleaned = sum(s["cleaned_rows"] for s in splits)
+        change = round((cleaned - original) / original * 100, 1)
+        self.assertIn(f'data-stat="splits">{len(splits)}</dd>', html)
+        self.assertIn(f'data-stat="original">{grouped(original)}</dd>', html)
+        self.assertIn(f'data-stat="cleaned">{grouped(cleaned)}</dd>', html)
+        self.assertRegex(html, rf'(?s)data-stat="change">.*?{"-" if change < 0 else "+"}{abs(change)}%</dd>')
+        self.assertNotIn("+0.0%", html)  # the mockup's made-up change under Original Samples
+
+    def test_overview_table_has_each_splits_change(self):
+        html = self.section(self.page().content.decode(), "split-counts")
+        for row in story.split_counts()["splits"]:
+            change = round((row["cleaned_rows"] - row["original_rows"]) / row["original_rows"] * 100, 1)
+            self.assertIn(f'data-split="{row["split"]}"', html)
+            self.assertIn(f"{abs(change)}%</td>", html)
+        self.assertNotIn("Split View", html)  # the mockup's toggle does nothing, so it is not here
+
+    def test_donut_shows_the_real_total_and_its_numbers(self):
+        html = self.page().content.decode()
+        counts = story.category_counts()
+        total = sum(sum(row["counts"]) for row in counts["rows"])
+        section = self.section(html, "category-balance")
+        self.assertIn(f"data-balance-total>{grouped(total)}</td>", section)
+        self.assertIn(f'"articles": {total}', section)  # the donut's middle (json_script)
+        self.assertNotIn("per class", html)  # the mockup's "~25% per class (avg)" is false for 7 categories
+        for i, name in enumerate(CATEGORIES):
+            self.assertIn(f">{grouped(sum(row['counts'][i] for row in counts['rows']))}</td>", section)
+        # "View Details" goes to a real place: the per-split chart of the same shares
+        self.assertIn('href="#category-counts"', section)
+        self.assertIn('id="category-counts"', html)
+
+    def test_quick_info_ratio_is_worked_out_from_the_cleaned_rows(self):
+        section = self.section(self.page().content.decode(), "quick-info")
+        splits = story.split_counts()["splits"]
+        cleaned = sum(s["cleaned_rows"] for s in splits)
+        ratio = " / ".join(f"{round(s['cleaned_rows'] / cleaned * 100)}%" for s in splits)
+        self.assertIn(f'data-quick="ratio">{ratio}</span>', section)
+        self.assertIn(f'data-quick="cleaned">{grouped(cleaned)} samples</span>', section)
+        self.assertIn("Text Classification", section)
 
     def test_category_balance_table_has_counts_and_percent(self):
         html = self.section(self.page().content.decode(), "category-counts")

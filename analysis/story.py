@@ -270,3 +270,36 @@ def model_comparison():
     if not isinstance(fresh, int) or fresh <= 0:
         raise DataSourceError("metrics/fresh_metrics.json: n_articles is missing or not a positive whole number")
     return {"models": models, "fresh_articles": fresh}
+
+
+# --- The Data Story's top cards (UI refresh U3; not an API chart) -------------------------------
+
+def dataset_overview():
+    """Stat cards, the split table, the donut and Quick Info, all added up from the two count files.
+
+    Nothing new is read: split_counts.csv and category_counts.csv, as for charts 1 and 2.
+    """
+    splits = split_counts()["splits"]
+    counts = category_counts()
+    original = sum(s["original_rows"] for s in splits)
+    cleaned = sum(s["cleaned_rows"] for s in splits)
+
+    def change(before, after):  # signed percent, and its size for "↓ 0.7%"
+        value = _percent(after - before, before)
+        return {"change_percent": value, "change_size": abs(value)}
+
+    rows = [dict(s, **change(s["original_rows"], s["cleaned_rows"])) for s in splits]
+    per_category = [sum(row["counts"][i] for row in counts["rows"]) for i in range(len(CATEGORIES))]
+    articles = sum(per_category)
+    return {
+        "split_count": len(splits),
+        "original_rows": original,
+        "cleaned_rows": cleaned,
+        **change(original, cleaned),
+        "splits": rows,
+        # Whole percents of the cleaned rows, e.g. [80, 10, 10]; the page shows them as they come out
+        "split_ratio": [round(s["cleaned_rows"] / cleaned * 100) if cleaned else 0 for s in splits],
+        "articles": articles,
+        "categories": [{"category": c, "count": n, "percent": _percent(n, articles)}
+                       for c, n in zip(CATEGORIES, per_category)],
+    }

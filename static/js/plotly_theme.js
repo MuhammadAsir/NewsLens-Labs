@@ -1,4 +1,5 @@
-// Plotly colours and fonts read from the CSS variables in app.css (no hex colours here). Charts come in step 13.
+// Plotly colours and fonts read from the CSS variables in app.css (no hex colours here; DESIGN.md U.11).
+// Chart heights stay in CSS (.story-chart 360px, -tall 480px); the toolbar is hidden and dragging is off.
 window.newslensPlotly = (function () {
   function token(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -11,16 +12,29 @@ window.newslensPlotly = (function () {
   function categoryColor(category) {
     return token(CATEGORY_TOKENS[category]);
   }
+  // One axis: the theme's lines and tick text, then the chart's own settings on top (tickfont merged, not replaced).
+  function axis(own) {
+    own = own || {};
+    var line = token("--table-line");
+    var result = Object.assign({ gridcolor: line, linecolor: line, zerolinecolor: line }, own);
+    result.tickfont = Object.assign({ size: 12, color: token("--muted") }, own.tickfont);
+    return result;
+  }
   function layout(extra) {
-    var grid = token("--color-base-300");
-    return Object.assign({
-      font: { family: token("--font-body"), color: token("--color-base-content") },
+    extra = extra || {};
+    var result = Object.assign({
+      font: { family: token("--font-body"), size: 12, color: token("--color-base-content") },
       paper_bgcolor: token("--color-base-100"),
       plot_bgcolor: token("--color-base-100"),
-      xaxis: { gridcolor: grid, linecolor: grid },
-      yaxis: { gridcolor: grid, linecolor: grid },
+      hoverlabel: { font: { family: token("--font-body") } },
+      dragmode: false,
+      hovermode: "closest",
       margin: { t: 24, r: 16, b: 48, l: 56 }
-    }, extra || {});
+    }, extra);
+    result.xaxis = axis(extra.xaxis);
+    result.yaxis = axis(extra.yaxis);
+    return result;
   }
-  return { token: token, categoryColor: categoryColor, layout: layout };
+  var config = { displayModeBar: false, responsive: true };
+  return { token: token, categoryColor: categoryColor, layout: layout, config: config };
 })();

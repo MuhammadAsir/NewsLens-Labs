@@ -2,12 +2,13 @@
 {% load static newspaper %}
 {% block content %}
   {% model_max_len as max_len %}{% category_total as total %}
-  <section class="hero-glow -mx-4 px-4 pb-2 pt-6 sm:-mx-6 sm:px-6 lg:pt-10">
-    <h1 class="hero-title">Paste a Bangla article. See which page it belongs on.</h1>
-    <p class="text-muted mt-3">NewsLens reads up to {{ max_len }} Bangla words and picks one of {{ total }} news sections.</p>
+  <section class="page-head">
+    <p class="page-pill"><i class="bi bi-house" aria-hidden="true"></i>Home</p>
+    <h1 class="hero-title">Paste a Bangla article. See which page it belongs <span class="h1-accent">on.</span></h1>
+    <p class="text-muted">NewsLens reads up to {{ max_len }} Bangla words and picks one of {{ total }} news sections.</p>
   </section>
 
-  <form method="post" action="{% url 'home' %}" class="mt-8 max-w-3xl" data-article-form>
+  <form method="post" action="{% url 'home' %}" class="max-w-3xl" data-article-form>
     {% csrf_token %}
     {% if form.non_field_errors %}
       <div role="alert" class="alert alert-error message mb-4"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>{{ form.non_field_errors|join:" " }}</span></div>
@@ -31,7 +32,7 @@
 
   <div class="mt-6 flex max-w-3xl flex-wrap items-center gap-4">
     <nav aria-label="Input type" class="tabs tabs-box">
-      <a href="{% url 'home' %}" class="tab tab-active" aria-current="page">Article</a>
+      <a href="{% url 'home' %}" class="tab tab-active" aria-current="page">Single article</a>
       {% if user.is_authenticated %}
         <a href="{% url 'batch' %}" class="tab">CSV batch</a>
       {% else %}
