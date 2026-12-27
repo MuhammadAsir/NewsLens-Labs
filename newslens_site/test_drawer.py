@@ -52,7 +52,11 @@ class DrawerTests(TestCase):
     def test_analyst_sees_fresh_data(self):
         nav = self.drawer(self.make("a", role="analyst"))
         self.assert_items(nav, EXPLORE + PREDICT + ANALYST, ADMIN)
-        self.assertIn("Analyst", nav)
+        # The Fresh-data link itself is in the nav (not just the word "Analyst", which is also the role line).
+        self.assertRegex(nav, r'<a href="/predict/fresh/" class="nav-link[^"]*" data-tip="Fresh-data"')
+        # A normal user does not get the link.
+        self.client.logout()
+        self.assertNotIn('href="/predict/fresh/"', self.drawer(self.make("u")))
 
     def test_staff_sees_admin_but_is_not_an_analyst(self):
         nav = self.drawer(self.make("s", is_staff=True))
