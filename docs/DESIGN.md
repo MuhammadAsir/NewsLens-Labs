@@ -554,3 +554,52 @@ Data Story আর Model Card বাদে বাকি পাতা একই �
 
 **Contrast (U2, মাপা ২০২৬-১২-২৭; কোনো রং বদলানো হয়নি, মালিক সিদ্ধান্ত নেবে):** U.৯ এর পদ্ধতিতে (Playwright chromium, লেখা লুকিয়ে screenshot, প্রতিটা লেখার লাইনের পেছনের pixel, সবচেয়ে খারাপ ১%): Home, Log in, Create account (guest); Result, History, Batch CSV, Batch job (login করা); 360/768/1024/1440px। Blob এর ওপর খালি পটভূমিতে কোনো লেখা নেই: শুধু 1024px এর নিচে header এর "NewsLens" (7.68 / 17.06)। ≥1024px এ blob এর ওপর পড়া সব লেখা card বা বোতামের ভেতরে (সাদার ওপর মান: 4.76, 6.29, 17.85)। মাথার H1 এর শেষ শব্দ কোনো পাতায় blob এর ওপর পড়ে না (`.page-head` 605px)।
 **৪.৫ এর নিচে ছোট লেখা (14px):** "Done" badge, সাদা / Success **2.54** (Batch CSV, Batch job); "Delete this prediction", সাদা / Danger **3.76** (Result); batch এর সারির error "⚠ …", Danger / সাদা **3.76** (Batch job); Home এর নোট, Neutral 600 / pill **4.30**। হিসাব করা (মাপার সময় পর্দায় ছিল না): ভুল পাসওয়ার্ডের error, Danger / সাদা 3.76; Home এর field error, Danger / Background 3.60; "Failed" badge আর `alert-error`, সাদা / Danger 3.76। ৪.৫ এর ওপরে: "Running" badge, Neutral 900 / Warning 8.31; pill এর লেখা 8.73; pill এর icon 4.89 (লেখা নয়, ≥ 3); H1 এর শেষ শব্দ / Background 5.66; বর্ণনা 4.55।
+
+### U.১১ U3: chart এর পাতা (Data Story, Model Card, Fresh-data; ২০২৬-১২-২৭)
+Data Story ছবির হুবহু; Model Card আর Fresh-data একই card এর শৈলীতে। API, ডেটার ফাইল, validation, `analysis/story_text/*.md` আর তার আচরণ (placeholder, Markdown, raw HTML বন্ধ) বদলায় না। মাপ ছবি থেকে Pillow দিয়ে, 1:1 (U.৪)।
+
+**মাপার নিয়ম (লেখা):** ছবির font Plus Jakarta Sans এর চেয়ে একটু সরু, তাই বড় হাতের অক্ষরের উচ্চতা আর প্রস্থ সবসময় এক মাপে মেলে না (যেমন "Cleaned Successfully": উচ্চতায় ~15px, প্রস্থে 12px)। U.১০ এর pill এর মতো **প্রস্থ জেতে**: লেখাটা Pillow এ প্রতিটা মাপ আর weight (400/500/600/700) এ এঁকে কালির প্রস্থ ছবির ±2px এর মধ্যে, তার মধ্যে কালির পরিমাণ যেটার সবচেয়ে কাছে। শুধু self-host করা weight (400, 600, 700)। ছবির কালি সবসময় একটু বেশি (ঝাপসা), তাই তুলনা অনুপাতে।
+
+**নতুন রং (U.৩ এর নিয়মে; `app.css` এর `:root`):**
+| Token | মান | কোথা থেকে |
+|---|---|---|
+| `--card-icon` | #2A5CEA | card এর শিরোনামের icon: "Category Balance" এর pie icon (1095–1125, 380–408), গাঢ়তম ২৫%। বাকি icon গুলো ছবিতে দুই রঙা (bar এর icon #2B4CA3–#2B58CF, Quick Info এর বিদ্যুৎ #1E3B87, সরু রেখা বলে গাঢ়), এক token এ সব |
+| `--card-link` | #1947F8 | "View Details" (1388–1490, 384–404) |
+| `--change-text` | #29AD80 | পরিবর্তনের % ("↓ 0.7%", table (950–1010, 474–494); stat card এ #30B283, একই ধরা) |
+| `--quick-check` | #4CB98F | Quick Info এর টিক (1100–1122, 700–722) |
+| `--quick-wave-light` / `--quick-wave-mid` / `--quick-wave-dark` | #E3E4FD / #C7C0FD / #AFA1FC | Quick Info card এর নিচের ঢেউ, (1200, 818), (1300, 822), (1490, 812) |
+
+**Category র রং (মালিক: ছবির legend/chart থেকে pixel, তারপর `constants.CATEGORIES` এর নামে):** legend বিন্দুর কেন্দ্র 5 × 5 median (1331–1335, y ± 2) আবার মাপা, U.৩ এর মানের সঙ্গে ±1 এর মধ্যে মেলে, তাই U.৩ এর মান থাকে। Class Distribution এর bar এর ওপর থেকে নিচে একই ক্রম (Lifestyle 685–698 … Business 778–790), তাই নিচে Business, ওপরে Lifestyle, মানে `CATEGORIES` এর ক্রমে নিচ থেকে ওপরে; legend তার উল্টো (ছবির মতো)।
+| `CATEGORIES` | ছবির রং | Token | মান | legend বিন্দু (x 1331–1335) |
+|---|---|---|---|---|
+| Business | গাঢ় নেভি | `--cat-business` | #3051A5 | y 602 |
+| Technology | হালকা আকাশি | `--cat-technology` | #6CBEFA | y 580 |
+| Crime | লাল | `--cat-crime` | #E54E53 | y 555 |
+| Entertainment | বেগুনি | `--cat-entertainment` | #885EF7 | y 530 |
+| International Affairs | নীল | `--cat-international` | #3773FD | y 505 |
+| Sports | সবুজ | `--cat-sports` | #35B98C | y 476 |
+| Lifestyle | amber | `--cat-lifestyle` | #FDB63C | y 447 |
+
+**Data Story `/story/` (ছবির ক্রমে):**
+- **মাথা:** pill "Data Story" (icon `bi-database-fill`: ছবির pill এ নীল সিলিন্ডার, sidebar এর bar icon নয়), H1 "Explore Your <accent>Dataset</accent>", বর্ণনা "Understand the data, explore the distribution and see the model performance."।
+- **Stat card এর সারি (≥768px এ তিন কলাম, ছবিতে x 275–641, 661–1071, 1092–1507, তাই কলাম 368fr 410fr 415fr, ফাঁক 20px; ছোট পর্দায় এক কলাম):**
+  - Dataset Size (নীল, `bi-database-fill`): split এর সংখ্যা (`split_counts.csv` এর সারি), caption "Total splits"।
+  - Original Samples (বেগুনি, `bi-flask-fill`): `original_rows` এর যোগফল, caption "Before cleaning" (ছবির "+0.0%" ভুয়া, U.৬)। ছবির 49,840 শুধু train; এখানে সব split, মালিকের নির্দেশে।
+  - After Cleaning (সবুজ, `bi-check-circle-fill`): `cleaned_rows` এর যোগফল, নিচে পরিবর্তন `↓ -0.8%` (`--change-text`, (cleaned − original) ÷ original, এক দশমিক, চলার সময়)।
+  - মাপ: উচ্চতা 113px, ব্যাজ 76px বাঁ থেকে 14px, ব্যাজ থেকে লেখা 19px, icon 34px; লেবেল 13px 700, সংখ্যা 26px 700, caption 11px 400 `--muted` (U.৪ এর "~29px 600" উচ্চতা থেকে ছিল; প্রস্থে "49,840" 90px = 26px 700)।
+- **নিচে দুই কলাম (≥1280px; ছবিতে বাঁ x 273–1058, ডান 1080–1507, তাই 785fr 428fr, ফাঁক 22px; কলাম দুটো আলাদা, ছবির মতো উচ্চতা মেলে না; card থেকে card 19px):** বাঁয়ে Dataset Overview, তার নিচে Class Distribution; ডানে Category Balance, তার নিচে Quick Info। ছোট পর্দায় এই ক্রমে এক কলাম।
+- **Dataset Overview** (`id="split-counts"`): table Split / Original / After Cleaning / Change; split এর পাশে `--split-*` বিন্দু (12px, লেখা থেকে 17px); Change `↓ 0.7%` (`--change-text`, bi-arrow-down; বাড়লে bi-arrow-up আর "+", সমান হলে শুধু "0.0%")। Toggle নেই (U.৬)। Table: আলাদা বাক্স, কোণ 10px, 1px `--table-line`, কলামের মাঝে খাড়া দাগ, header 41px (14px 600), সারি 42px (15px 400), কলাম 251/185/202/111 (33.5% / 24.7% / 27% / 14.8%), লেখা বাঁয়ে (ছবিতে সংখ্যাও বাঁয়ে; U.৫ এর "সংখ্যা ডানে" এই table এ নয়), ঘরের বাঁয়ে 23px (প্রথম কলামে 19px); 560px এর চেয়ে সরু হলে আড়াআড়ি scroll। নিচে টিমের লেখা (`split-counts.md`)।
+- **Category Balance** (`id="category-balance"`, নতুন): ডোনাট (Plotly pie, ব্যাস 176px, বলয় 24px, তাই `hole` 0.727; card এর বাঁ ভেতর থেকে 10px) সব split মিলিয়ে category অনুযায়ী, ১২টা থেকে ঘড়ির কাঁটার দিকে legend এর ক্রমে। **কেন্দ্রে** ছবির "~25% per class (avg)" মিথ্যা (৭ category র গড় ~১৪%), তাই সত্য সংখ্যা: মোট article (চলার সময় যোগফল) 23px 600, নিচে "articles" 14px `--muted`। পাশে HTML legend (৭ category, বিন্দু 10px, লেখা 14px 400, সারি 26px, বিন্দু থেকে লেখা 13px; সার্ভারে আঁকা, তাই JS ছাড়াও থাকে)। নিচে `<details>` "Show the numbers": Category, Articles, Share (%), শেষে Total। ডোনাটের ডেটা সার্ভারে হিসাব করে পাতায় `json_script` এ (API বদলায় না, JS নিজে যোগ করে না)। "View Details →" (`--card-link`, 12px 600) এর গন্তব্য `#category-counts` (নিচের Class Distribution: একই ভাগ, split ধরে), তাই রাখা।
+- **Class Distribution** (`id="category-counts"`, আগের chart ২): শিরোনাম ছবিতে ছোট, 13px 700; legend একই সারিতে ডানে, HTML (বিন্দু 7px, লেখা 10px 400, ছবির মতো উল্টো ক্রমে)। Chart বাক্স 150px (ছবিতে plot 685–790, লেবেল 815 পর্যন্ত): margin ওপরে 17, নিচে 28, বাঁয়ে 49, ডানে 0; y 0–100% (25 এর ধাপে), অক্ষের নাম নেই; bar এর ফাঁক 0.28; লেখা 10px। মালিকের "chart উচ্চতা বহাল" নিয়ম বাকি chart এর জন্য; এই chart টা মালিক আলাদা করে "ছবির মতো" বলেছেন, তাই ছবির উচ্চতা। নিচে আগের table আর টিমের লেখা (`category-counts.md`)।
+- **Quick Info** (`id="quick-info"`): শিরোনামের icon `bi-lightning-charge`; তিন সারি, প্রতিটায় `bi-check2-circle` (`--quick-check`), লেবেল 12px 400, মান ডানে 11px (প্রথমটা 600): "Cleaned Successfully" = cleaned যোগফল + " samples"; "Split Ratio" = প্রতিটা split এর cleaned ÷ মোট, পূর্ণ সংখ্যায় গোল ("80% / 10% / 10%" ফাইল থেকে এভাবেই আসে; ফাইল বদলালে সংখ্যাও বদলায়); "Task" = "Text Classification"। সারি 30px, ওপরে 1px `--table-line`। নিচে ঢেউ (inline SVG, 428 × 36px, `--quick-wave-*`; blob এর মতো রং SVG এ সরাসরি, token এর সমান)।
+- **Card (`.dash-card`):** U.৫ এর card (সাদা, 1px `--card-border`, 12px কোণ, `--shadow-card`), ভেতরে ফাঁক 18px (নিচে 19px)। মাথার সারি (`.dash-card-head`): উচ্চতা 24px, নিচে 13px; icon 20px `--card-icon`, বাঁয়ে 3px; icon থেকে শিরোনাম 13px; শিরোনাম 18px 600 (H2; U.২ এর 20px ছিল লেখা মান, ছবিতে "Dataset Overview" এর প্রস্থে 18px)।
+- **বাকি chart (দৈর্ঘ্য, প্রধান শব্দ, confusion matrix, precision/recall/F1, LSTM বনাম LR):** আগের ক্রম, আচরণ, control, উচ্চতা (360/480px), fallback লেখা, numbers table আর টিমের লেখা হুবহু; শুধু `.dash-card` আর তার মাথা (icon: দৈর্ঘ্য `bi-text-paragraph`, প্রধান শব্দ `bi-fonts`, matrix `bi-grid-3x3`, precision/recall/F1 `bi-bullseye`, LSTM বনাম LR `bi-bar-chart-fill`), পুরো প্রস্থে, card থেকে card 19px।
+
+**Model Card `/model-card/`:** মাথা (pill "Model Card" `bi-box`, H1 "Model <accent>Card</accent>", বর্ণনা আগের)। Scores: তিনটা stat card (Data Story র মতো; Model নীল `bi-box`, নাম 16px 600; Test accuracy বেগুনি `bi-bullseye`; Fresh accuracy সবুজ `bi-newspaper`, caption "n = … fresh articles"), h2 "Scores" `sr-only`। বাকি সব `.dash-card`: LSTM and Logistic Regression (`bi-bar-chart-fill`; y অক্ষ 0 থেকে, numbers খোলা), MODEL_CARD.md (`.model-card-text`; ফাইলের h2 এখন 18px 600, h3 16px 600, card এর শিরোনামের স্কেলে), Limits and failures (`bi-exclamation-triangle`; h3 16px 600; table U.৫ এর), Bias আর Misuse (placeholder `--muted`), Privacy (`bi-shield-lock`)।
+
+**Fresh-data `/predict/fresh/`:** মাথা (pill "Fresh-data" `bi-clipboard-check`, H1 "Fresh-<accent>data</accent>", বর্ণনা আগের)। Summary: দুটো stat card (Accuracy নীল `bi-bullseye`; Wrong answers বেগুনি `bi-x-circle`, caption "of {n} articles"), h2 "Summary" `sr-only`। Wrong answers আর All articles `.dash-card` (`bi-x-circle`, `bi-list-ul`), table U.৫ এর।
+
+**Plotly (`static/js/plotly_theme.js`):** রং আর font শুধু CSS variable থেকে (হেক্স নেই): লেখা `--color-base-content`, অক্ষের সংখ্যা `--muted` 12px (Class Distribution এ 10px), grid আর অক্ষের দাগ `--table-line`, পটভূমি `--color-base-100`, font `--font-body`। `layout()` এখন অক্ষের মান গভীরে মেলায় (আগে chart এর `xaxis` দিলে theme এর grid এর রং হারাত)। `dragmode: false` আর `config` (`displayModeBar: false`, `responsive: true`) এখন theme থেকে; উচ্চতা CSS এ (360/480px)।
+
+**৪.৫ এর নিচে (হিসাব, বদলানো হয়নি):** পরিবর্তনের % `--change-text` / সাদা 2.84, / সবুজ tint 2.47–2.66; caption `--muted` / stat tint 3.99–4.20 (U.৯); Quick Info এর টিক `--quick-check` / সাদা 2.43 (icon, ≥ 3 দরকার); সবুজ stat icon / ব্যাজ 2.04 (U.৯)। ওপরে: "View Details" 6.37, card icon 5.50, লেখা Neutral 900 / সাদা 17.85, / table header 16.23।
+**ঝুঁকি:** 10–11px লেখা (Class Distribution এর legend আর অক্ষ, stat caption, Quick Info এর মান) ছবির মাপ, U.২ এর caption 12px এর চেয়ে ছোট; মালিকের সিদ্ধান্ত দরকার।
